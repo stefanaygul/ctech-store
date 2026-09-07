@@ -1,0 +1,36 @@
+# Gun 10 Modul 3: Prometheus'un uygulama pod'larindan metrik toplayabilmesi
+# icin ag politikasina yeni bir yol acilir.
+#
+# Gun 8'de "varsayilan kapali" politikasi yazildi ve yalnizca web -> api
+# yolu acildi. Prometheus izleme namespace'inde oldugu icin /metrics
+# ucuna erisemez; hedefler DOWN gorunur ve sebep hicbir logda yazmaz.
+#
+# Bu, sikilastirilan bir aga yeni bir bilesen eklerken her seferinde
+# yasanacak seydir: politikayi genisletmeyi unutmak sessiz bir ariza uretir.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: izleme
+  labels:
+    # NetworkPolicy namespaceSelector yalnizca label'a bakar; ad'a bakamaz.
+    ad: izleme
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: metrik-toplama
+  namespace: ctech
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              ad: izleme
+      ports:
+        - protocol: TCP
+          port: 3000

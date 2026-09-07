@@ -1,0 +1,15 @@
+# Gun 7 Modul 3 - 1. yol: NodePort. Her ortamda calisir, ingress controller gerektirmez.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-nodeport
+  namespace: ctech
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: 30080

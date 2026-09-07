@@ -1,0 +1,62 @@
+# URETIM ORTAMI DEGERLERI
+# Bu dosyayi elle degistirmeyin. Imaj etiketlerini uygulama deposunun
+# pipeline'i (gitops:etiket-guncelle job'i) gunceller.
+adAlani: ctech
+
+imaj:
+  registry: registry.egitim.local:5050
+  proje: egitim/KATILIMCI-ctech-store
+  cekmePolitikasi: IfNotPresent
+
+api:
+  replicaSayisi: 2
+  etiket: v1
+  # Kapanis butcesi ve preStop beklemesi. preStop, endpoint listelerinin
+  # guncellenmesi icin gereken payi verir.
+  kapanisSuresi: 30
+  preStopBekleme: 5
+  # Dosya olarak baglanir; canli degistirilebilir.
+  ozellikBayraklari:
+    yeni_sepet: false
+    kampanya_banneri: true
+  kaynaklar:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  ayar:
+    LOG_LEVEL: info
+    CACHE_TTL_SECONDS: "30"
+    SLOW_START_SECONDS: "0"
+    ENABLE_DEBUG_ENDPOINTS: "false"
+    REDIS_COMMAND_TIMEOUT_MS: "500"
+  gizli:
+    DB_PASSWORD: ctech
+    PAYMENT_API_KEY: ctech-egitim-sahte-odeme-anahtari
+  hpa:
+    etkin: true
+    minReplica: 2
+    maxReplica: 6
+    hedefCpuYuzde: 60
+  # Gun 10: pod'a Prometheus toplama isaretlerini ekler.
+  izleme:
+    etkin: true
+
+web:
+  replicaSayisi: 1
+  etiket: v1
+  nodePort: 30080
+
+postgres:
+  etkin: true
+  imaj: postgres:16-alpine
+  depolama: 2Gi
+  veriTabani: ctech
+  kullanici: ctech
+  sifre: ctech
+
+redis:
+  etkin: true
+  imaj: redis:7-alpine

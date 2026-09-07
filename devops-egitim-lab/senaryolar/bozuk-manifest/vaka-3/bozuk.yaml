@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ctech-bozuk
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vaka3-api
+  namespace: ctech-bozuk
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: vaka3-api
+  template:
+    metadata:
+      labels:
+        app: vaka3-api
+        surum: v1
+    spec:
+      containers:
+        - name: api
+          image: registry.egitim.local:5050/egitim/KATILIMCI-ctech-store/api:v1
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: DB_HOST
+              value: postgres
+            - name: REDIS_URL
+              value: redis://redis:6379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vaka3-api
+  namespace: ctech-bozuk
+spec:
+  selector:
+    app: vaka3-api
+    surum: v2
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

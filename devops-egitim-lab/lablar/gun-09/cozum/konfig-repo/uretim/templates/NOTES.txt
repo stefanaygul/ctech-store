@@ -1,0 +1,11 @@
+{{ .Chart.Name }} {{ .Chart.Version }} kuruldu (release: {{ .Release.Name }}, namespace: {{ .Release.Namespace }}).
+
+Durum:
+  kubectl -n {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }}
+
+Arayuz:
+  http://<node-ip>:{{ .Values.web.nodePort }}
+
+API surumu:
+  kubectl -n {{ .Release.Namespace }} run surum --rm -i --restart=Never --image=curlimages/curl:8.10.1 -- \
+    curl -s http://{{ .Release.Name }}-api:3000/api/version

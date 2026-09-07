@@ -1,0 +1,49 @@
+# Egitim boyunca kullanilan tum container imajlari.
+# Egitimden ONCE cekilir; lab sirasinda indirme beklenmez.
+# Kisitli internet ortaminda bu imajlar egitmen sunucusuna cekilip
+# registry.egitim.local:5050 altina aynalanmalidir.
+
+# --- Gun 2-3: uygulama ve derleme ---
+node:20.11-bullseye
+node:20-alpine
+node:18-alpine
+nginx:1.27-alpine
+postgres:16-alpine
+redis:7-alpine
+alpine:3.20
+ubuntu:24.04
+
+# --- Gun 4-5: CI ---
+docker:27-cli
+sonarsource/sonar-scanner-cli:11
+
+# --- Gun 3, 9: guvenlik taramasi ---
+aquasec/trivy:0.58.1
+zricethezav/gitleaks:latest
+
+# --- Gun 6: Ansible ---
+alpine/ansible:2.18.1
+
+# --- Gun 7-9: Kubernetes yardimcilari ---
+curlimages/curl:8.10.1
+busybox:1.36
+alpine/helm:3.16.1
+
+# --- Gun 9: GitOps ---
+quay.io/argoproj/argocd:v2.13.3
+ghcr.io/dexidp/dex:v2.41.1
+public.ecr.aws/docker/library/redis:7.4.1-alpine
+
+# --- Gun 10: izleme ve loglama ---
+prom/prometheus:v3.1.0
+prom/alertmanager:v0.28.0
+grafana/grafana:11.5.1
+grafana/loki:3.3.2
+grafana/promtail:3.3.2
+
+# --- k3s bilesenleri (k3s kurulumu kendi imajlarini ceker) ---
+rancher/mirrored-pause:3.6
+rancher/mirrored-metrics-server:v0.7.2
+rancher/mirrored-coredns-coredns:1.12.0
+rancher/local-path-provisioner:v0.0.30
+rancher/mirrored-library-traefik:2.11.20

@@ -1,0 +1,36 @@
+# Kabul edilen bulgular.
+# Her satirin ustunde NEDEN kabul edildigi ve NE ZAMAN gozden gecirilecegi yazar.
+# Gerekcesiz satir eklemeyin; denetimde ilk bakilan yer bu dosyadir.
+
+# lodash - CVE-2026-4800
+# Duzeltme lodash 4.18.0 ile geliyor; bu surum henuz yayinlanmadi.
+# Etki degerlendirmesi: acik _.template yolunda. Kod tabaninda _.template cagrisi yok,
+# lodash yalnizca _.trim icin kullaniliyor (api/src/routes/products.js).
+# Gozden gecirme: 2026-12-01
+CVE-2026-4800
+
+# path-to-regexp - CVE-2026-4867
+# Duzeltme path-to-regexp 0.1.13 ile geliyor. Bu paket express 4.21.2'nin
+# dolayli bagimliligi; express 4.x hatti 0.1.12'yi sabitliyor.
+# Etki degerlendirmesi: ReDoS. Uc noktalar sabit yollar kullaniyor, kullanici
+# girdisi rota sablonuna girmiyor.
+# Kalici cozum: express 5.x gecisi (ayri is kalemi, CTECH-207).
+# Gozden gecirme: 2026-12-01
+CVE-2026-4867
+
+# --------------------------------------------------------------------------
+# IaC bulgulari (trivy config). Uygulama container'lari sertlestirildi;
+# asagidakiler durum tutan servislerdir ve salt okunur kok dosya sistemiyle
+# calismalari icin ayri bir calisma gerekir.
+
+# AVD-KSV-0014 / AVD-KSV-0118 - postgres ve redis Deployment'lari
+# Etki degerlendirmesi: Bu iki servis yalnizca kume ici erisime aciktir
+# (NetworkPolicy ile "app: api" disindaki her sey engelli, Gun 8 Modul 3).
+# Kok dosya sistemine yazma ihtiyaclari gercektir: postgres WAL ve gecici
+# dosyalar, redis dump ve pid dosyasi.
+# Kalici cozum: yazilan yollarin emptyDir ile ayrilmasi ve non-root
+# calistirma. Ayri is kalemi: CTECH-311.
+# Sahip: platform ekibi
+# Gozden gecirme: 2026-12-01
+AVD-KSV-0014
+AVD-KSV-0118

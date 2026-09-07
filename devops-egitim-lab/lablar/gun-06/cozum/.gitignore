@@ -1,0 +1,4 @@
+# Vault parolasi asla git'e girmez. CI'da GitLab degiskeni olarak tutulur.
+ansible/.vault-pass
+# Yayin paketi pipeline tarafindan uretilir, depoda durmaz.
+ansible/artifact/

@@ -1,0 +1,26 @@
+# Job: kur:bagimliliklar  |  Stage: kur  -> BASARILI
+# Job: test:birim         |  Stage: test -> BASARISIZ
+# Alttaki komut ciktilari gercek bir calistirmadan alinmistir; runner cerceve
+# satirlari (Downloading artifacts vb.) GitLab tarafindan uretilir.
+
+--- kur:bagimliliklar ---
+$ cd api
+$ npm ci
+added 387 packages in 19s
+Uploading artifacts for successful job
+WARNING: node_modules/: no matching files. Ensure that the artifact path is relative to the working directory
+ERROR: No files to upload
+
+--- test:birim ---
+Downloading artifacts for kur:bagimliliklar (2481)...
+Downloading artifacts from coordinator... ok
+
+$ cd api
+$ npm run test:ci
+
+> ctech-store-api@1.0.0 test:ci
+> jest --runInBand --ci --coverage --reporters=default --reporters=jest-junit
+
+sh: jest: not found
+
+ERROR: Job failed: exit code 127

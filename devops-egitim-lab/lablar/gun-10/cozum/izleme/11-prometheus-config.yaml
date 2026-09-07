@@ -1,0 +1,105 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-ayar
+  namespace: izleme
+data:
+  prometheus.yml: |
+    # Katilimci makinesinde calisacak sekilde kisitlandi:
+    # 15 sn toplama araligi, 6 saat saklama, yalnizca uygulama pod'lari.
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+      external_labels:
+        ortam: egitim
+
+    alerting:
+      alertmanagers:
+        - static_configs:
+            - targets: ['alertmanager:9093']
+
+    rule_files:
+      - /etc/prometheus/kurallar/*.yml
+
+    scrape_configs:
+      - job_name: prometheus
+        static_configs:
+          - targets: ['localhost:9090']
+
+      # prometheus.io/scrape=true isaretli pod'lar toplanir.
+      - job_name: ctech-pods
+        kubernetes_sd_configs:
+          - role: pod
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: "true"
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            regex: '([^:]+)(?::\d+)?;(\d+)'
+            replacement: '$1:$2'
+            target_label: __address__
+          - source_labels: [__meta_kubernetes_namespace]
+            action: replace
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            action: replace
+            target_label: pod
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            action: replace
+            target_label: app
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-kurallar
+  namespace: izleme
+data:
+  ctech.yml: |
+    groups:
+      - name: ctech-uygulama
+        rules:
+          - alert: YuksekHataOrani
+            expr: |
+              sum(rate(ctech_http_request_errors_total[5m]))
+                /
+              sum(rate(ctech_http_requests_total[5m])) > 0.05
+            for: 2m
+            labels:
+              severity: kritik
+            annotations:
+              ozet: "API hata orani yuzde 5'in uzerinde"
+              ayrinti: "Son 5 dakikada 5xx orani {{ $value | humanizePercentage }}."
+
+          - alert: YavasYanit
+            expr: |
+              histogram_quantile(0.95,
+                sum(rate(ctech_http_request_duration_seconds_bucket[5m])) by (le)) > 0.5
+            for: 5m
+            labels:
+              severity: uyari
+            annotations:
+              ozet: "API p95 gecikmesi 500 ms uzerinde"
+              ayrinti: "p95 = {{ $value }} saniye."
+
+          - alert: CacheZamanAsimi
+            expr: sum(rate(ctech_cache_operations_total{result="timeout"}[5m])) > 0
+            for: 2m
+            labels:
+              severity: uyari
+            annotations:
+              ozet: "Redis komutlari zaman asimina dusuyor"
+              ayrinti: "Saniyede {{ $value }} zaman asimi. Cache katmanina bakin."
+
+          - alert: ApiKapali
+            expr: up{app="api"} == 0
+            for: 1m
+            labels:
+              severity: kritik
+            annotations:
+              ozet: "API pod'u metrik vermiyor"
+              ayrinti: "{{ $labels.pod }} son 1 dakikadir erisilemiyor."

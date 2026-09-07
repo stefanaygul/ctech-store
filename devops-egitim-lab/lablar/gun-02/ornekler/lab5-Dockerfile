@@ -1,0 +1,15 @@
+# Gun 2 - Gun 2 Modul 3 cozumu. Calisir ama optimize DEGILDIR.
+# Gun 3'te bu dosya multi-stage haline getirilecek.
+FROM node:20.11-bullseye
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+
+RUN npm ci --omit=dev
+
+COPY src ./src
+
+EXPOSE 3000
+
+CMD ["node", "src/index.js"]

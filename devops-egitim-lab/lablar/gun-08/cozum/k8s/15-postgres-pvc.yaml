@@ -1,0 +1,12 @@
+# Gun 8 Modul 2: postgres verisi emptyDir yerine PersistentVolumeClaim uzerinde.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-veri
+  namespace: ctech
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi

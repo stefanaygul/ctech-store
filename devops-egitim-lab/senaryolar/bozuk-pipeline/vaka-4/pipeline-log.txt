@@ -1,0 +1,39 @@
+# Vaka 4 iki farkli belirti uretir. Ikisi de altyapi kaynaklidir.
+# Asagidaki ciktilarin ikisi de gercek calistirmalardan alinmistir.
+
+===================================================================
+BELIRTI A - Kayit defterine erisilemiyor
+Job: build:api  |  Stage: build
+===================================================================
+
+$ docker build --tag "$IMAJ_API:$CI_COMMIT_SHORT_SHA" api
+Successfully built 9eb2dd8ba09a
+$ docker push "$IMAJ_API:$CI_COMMIT_SHORT_SHA"
+The push refers to repository [registry.egitim.internal:5050/egitim/ctech-store/api]
+e61757359e03: Waiting
+d17f077ada11: Waiting
+bda5d7ef971f: Waiting
+failed to do request: Head "https://registry.egitim.internal:5050/v2/egitim/ctech-store/api/blobs/sha256:bda5d7ef971f...":
+  dial tcp: lookup registry.egitim.internal: no such host
+
+ERROR: Job failed: exit code 1
+
+# Dikkat: build asamasi BASARILI. Sadece push kaldi.
+# Ayni pipeline bir onceki hafta calisiyordu.
+
+===================================================================
+BELIRTI B - Runner diski dolu
+Job: kur:bagimliliklar  |  Stage: kur
+===================================================================
+
+$ cd api
+$ npm ci
+npm warn tar TAR_ENTRY_ERROR ENOSPC: no space left on device, write
+npm warn tar TAR_ENTRY_ERROR ENOSPC: no space left on device, write
+npm warn tar TAR_ENTRY_ERROR ENOSPC: no space left on device, write
+npm warn tar TAR_ENTRY_ERROR ENOSPC: no space left on device, write
+npm warn tar TAR_ENTRY_ERROR ENOSPC: no space left on device, write
+
+# Bu belirtinin can sikici tarafi: npm ci UYARI verir, HATA vermez.
+# Job yesil biter, node_modules eksik kalir ve bir sonraki job aciklanamayan
+# bir hatayla duser. Ayni commit bazen gecer, bazen gecmez.

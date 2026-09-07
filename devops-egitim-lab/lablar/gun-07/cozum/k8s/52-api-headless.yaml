@@ -1,0 +1,17 @@
+# Headless Service: clusterIP: None oldugu icin tek bir sanal IP verilmez.
+# DNS sorgusu tum pod IP'lerini doner; istemci hangi pod'a gidecegine
+# kendi karar verir. Kendi topolojisini bilen sistemler (veri tabani
+# cluster'lari, Kafka, Elasticsearch) bunu ister.
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-headless
+  namespace: ctech
+spec:
+  clusterIP: None
+  selector:
+    app: api
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

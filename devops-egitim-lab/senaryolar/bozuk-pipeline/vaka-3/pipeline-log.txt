@@ -1,0 +1,20 @@
+# Job: kur:bagimliliklar  |  Stage: kur
+# Bu cikti gercek bir calistirmadan alinmistir (node:18-alpine imaji).
+
+$ cd api
+$ npm ci
+npm error code EBADENGINE
+npm error engine Unsupported engine
+npm error engine Not compatible with your version of node/npm: ctech-store-api@1.0.0
+npm error notsup Not compatible with your version of node/npm: ctech-store-api@1.0.0
+npm error notsup Required: {"node":">=20"}
+npm error notsup Actual:   {"npm":"10.8.2","node":"v18.20.8"}
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-09-06T08_57_31_022Z-debug-0.log
+
+ERROR: Job failed: exit code 1
+
+# Katilimcinin kendi makinesinde ayni komut sorunsuz calisir:
+#   $ node --version
+#   v20.20.2
+#   $ npm ci
+#   added 387 packages in 19s

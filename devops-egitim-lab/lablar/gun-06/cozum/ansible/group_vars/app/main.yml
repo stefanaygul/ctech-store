@@ -1,0 +1,9 @@
+ctech_port: 3000
+ctech_db_host: ctech-db
+ctech_db_port: 5432
+ctech_db_name: ctech
+ctech_db_user: ctech
+# Gercek deger vault.yml icinde sifreli duruyor.
+ctech_db_password: "{{ vault_ctech_db_password }}"
+ctech_redis_url: "redis://ctech-cache:6379"
+ctech_log_level: info

@@ -1,0 +1,21 @@
+[Unit]
+Description=Ctech Store API
+Documentation=https://gitlab.egitim.local/egitim
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ ctech_user }}
+Group={{ ctech_group }}
+WorkingDirectory={{ ctech_base_dir }}/current
+EnvironmentFile={{ ctech_config_dir }}/api.env
+ExecStart={{ ctech_node_bin }} {{ ctech_base_dir }}/current/src/index.js
+Restart=always
+RestartSec=3
+SyslogIdentifier={{ ctech_service_name }}
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

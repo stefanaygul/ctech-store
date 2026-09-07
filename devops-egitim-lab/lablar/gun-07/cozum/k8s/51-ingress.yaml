@@ -1,0 +1,19 @@
+# Gun 7 Modul 3 - 2. yol: Ingress. k3s ile birlikte gelen Traefik controller'i kullanir.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ctech
+  namespace: ctech
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: ctech.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 8080

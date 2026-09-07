@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: izleme
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      securityContext:
+        fsGroup: 472
+        runAsUser: 472
+        runAsNonRoot: true
+      containers:
+        - name: grafana
+          image: grafana/grafana:11.5.1
+          env:
+            - name: GF_SECURITY_ADMIN_USER
+              value: admin
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              value: egitim
+            - name: GF_USERS_ALLOW_SIGN_UP
+              value: "false"
+            - name: GF_ANALYTICS_REPORTING_ENABLED
+              value: "false"
+            - name: GF_ANALYTICS_CHECK_FOR_UPDATES
+              value: "false"
+            - name: GF_INSTALL_PLUGINS
+              value: ""
+          ports:
+            - name: http
+              containerPort: 3000
+          volumeMounts:
+            - name: saglayici-ds
+              mountPath: /etc/grafana/provisioning/datasources
+            - name: saglayici-pano
+              mountPath: /etc/grafana/provisioning/dashboards
+            - name: panolar
+              mountPath: /var/lib/grafana/dashboards
+            - name: veri
+              mountPath: /var/lib/grafana
+              subPath: veri
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 12
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 400m
+              memory: 320Mi
+      volumes:
+        - name: saglayici-ds
+          configMap:
+            name: grafana-saglayici
+            items:
+              - key: datasources.yaml
+                path: datasources.yaml
+        - name: saglayici-pano
+          configMap:
+            name: grafana-saglayici
+            items:
+              - key: dashboards.yaml
+                path: dashboards.yaml
+        - name: panolar
+          configMap:
+            name: grafana-panolar
+        - name: veri
+          emptyDir:
+            sizeLimit: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: izleme
+spec:
+  type: NodePort
+  selector:
+    app: grafana
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+      nodePort: 30300
