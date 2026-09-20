@@ -1,0 +1,25 @@
+# Bu ornek: tam Molecule senaryosu (molecule.yml, converge.yml, verify.yml). Demo 7.
+# Bagimlilik: molecule, molecule-plugins[docker], community.docker collection.
+# Yeri: roles/<role>/molecule/default/ - "molecule test" role dizininden calistirilir.
+# Molecule senaryosu: role'u gecici bir container'da kur, dogrula, sil.
+# Gerekli: pip install molecule "molecule-plugins[docker]" ; community.docker collection.
+driver:
+  name: docker
+platforms:
+  - name: nginx-site-test
+    # systemd calisan, Python kurulu, Molecule icin bakimli image; Ubuntu 24.04.
+    image: geerlingguy/docker-ubuntu2404-ansible:latest
+    pre_build_image: true
+    command: /lib/systemd/systemd
+    # systemd container icinde cgroup ister; bu ucu olmadan servis modulu calismaz.
+    privileged: true
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+provisioner:
+  name: ansible
+  config_options:
+    defaults:
+      callback_result_format: yaml
+verifier:
+  name: ansible

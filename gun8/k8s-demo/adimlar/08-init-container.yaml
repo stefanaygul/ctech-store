@@ -1,0 +1,35 @@
+# Demo 8 — Init container: postgres hazir olana kadar bekle
+# Once postgres'i KAPALI tutun; pod Init:0/1 gosterir. Sonra postgres acin.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-init
+  labels:
+    app: web-init
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web-init
+  template:
+    metadata:
+      labels:
+        app: web-init
+    spec:
+      initContainers:
+        - name: db-bekle
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z postgres 5432; do
+                echo "veritabani bekleniyor..."
+                sleep 2
+              done
+              echo "veritabani hazir"
+      containers:
+        - name: uygulama
+          image: "uygulama:1.4.0"
+          ports:
+            - containerPort: 8080

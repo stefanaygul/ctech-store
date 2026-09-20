@@ -1,6 +1,0 @@
-# Yer tutucu. kurulum-katilimci.sh bu dosyayi katilimcinin
-# ~/.ssh/ctech_lab.pub anahtariyla degistirir.
-#
-# Elle build ediyorsaniz:
-#   cp ~/.ssh/ctech_lab.pub ortam/ansible-hedef/authorized_keys
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIYERTUTUCUYERTUTUCUYERTUTUCUYERTUTUCU ctech-lab-yer-tutucu

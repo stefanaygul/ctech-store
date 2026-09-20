@@ -1,0 +1,75 @@
+# ADIM 2 (Demo 5): pipeline artik cluster'a HIC baglanmiyor.
+# Yalnizca dagitim reposundaki (gitops-config) test/surum.yaml dosyasini yazar;
+# gerisini cluster icindeki ajan (Argo CD) yapar. Cluster credential'i pipeline'dan kalkti.
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages:
+  - hazirlik
+  - image
+  - deploy
+
+default:
+  tags:
+    - docker
+
+variables:
+  IMAGE: "$CI_REGISTRY_IMAGE/uygulama"      # gitlab.local:5050/root/k8s-demo/uygulama
+
+# Surum = package.json'daki surum + kisa commit sha  (orn. 1.6.0-a3f5c9d)
+surum-belirle:
+  stage: hazirlik
+  image: alpine:3.20
+  script:
+    - SURUM=$(grep '"version"' uygulama/package.json | cut -d'"' -f4)
+    - echo "VERSION=${SURUM}-${CI_COMMIT_SHORT_SHA}" > surum.env
+    - cat surum.env
+  artifacts:
+    reports:
+      dotenv: surum.env          # sonraki job'larda $VERSION hazir
+
+.docker-isi:
+  image: docker:27-cli
+  services: ["docker:27-dind"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+
+image-build-push:
+  stage: image
+  extends: .docker-isi
+  needs: [surum-belirle]
+  timeout: 15m
+  script:
+    - docker build -t "$IMAGE:$VERSION" --build-arg SURUM="$VERSION" uygulama/
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker push "$IMAGE:$VERSION"
+    # Imza DIGEST uzerine atilir (Demo 9); digest'i simdiden kaydediyoruz
+    - docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE:$VERSION" | cut -d@ -f2 > digest.txt
+    - cat digest.txt
+  artifacts:
+    paths: [digest.txt]
+
+gitops-guncelle:
+  stage: deploy
+  image:
+    name: alpine/git:2.45.2
+    entrypoint: [""]                 # image'in entrypoint'i git; shell icin sifirla
+  needs: [surum-belirle, image-build-push]
+  # GITOPS_TOKEN: gitops-config reposuna yazma yetkili token (GitLab'da maskeli degisken)
+  script:
+    - git clone "http://oauth2:${GITOPS_TOKEN}@gitlab.local:8929/root/gitops-config.git"
+    - cd gitops-config
+    - git config user.name "pipeline"
+    - git config user.email "pipeline@gitlab.local"
+    - |
+      cat > ortamlar/test/surum.yaml <<EOF
+      # Pipeline'in yazdigi TEK dosya. Baska hicbir seye dokunmaz.
+      image:
+        tag: "$VERSION"
+      EOF
+    - git diff
+    - 'git commit -am "test: $VERSION (k8s-demo@$CI_COMMIT_SHORT_SHA)"'
+    - git push origin main
+    - echo "test ortami surumu $VERSION olarak yazildi; ajan uygulayacak"

@@ -1,0 +1,7 @@
+# Butun envanter icin ortak. Oncelik merdiveninin en alti.
+# Dinamik envanterde de gecerli: group_vars dizini envanter dosyasinin
+# yanindadir, hangi envanter dosyasi kullanilirsa kullanilsin okunur.
+ansible_user: ubuntu
+ntp_sunucu: pool.ntp.org
+# Demo 6: ayni degisken uc yerde. Burasi "kimse bir sey demezse".
+site_port: 80

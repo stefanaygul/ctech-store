@@ -1,0 +1,23 @@
+# Demo 5 son hali — Canli kurulum 1/3
+# Uygulama: kubectl apply -f adimlar/01-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web   # asagidaki template etiketiyle AYNI olmali
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: uygulama
+          image: "uygulama:1.4.0"   # tirnak: surum numarasi string kalsin
+          ports:
+            - containerPort: 8080

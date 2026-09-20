@@ -1,0 +1,19 @@
+# Demo 6 (Vault): sifreli degiskeni kullanan playbook. Bu dizinden:
+#   ansible-playbook -i ../../inventory/statik.yml --vault-password-file .vault-parola db-parola.yml
+# Duzenlemek: ansible-vault edit --vault-password-file .vault-parola group_vars/db/vault.yml
+- name: Veritabani baglanti dosyasi
+  hosts: db
+  gather_facts: false
+  tasks:
+    - name: baglanti dosyasi yazilsin
+      ansible.builtin.copy:
+        dest: /etc/siparis-db.env
+        content: |
+          DB_USER={{ db_kullanici }}
+          DB_PASSWORD={{ db_parola }}
+        owner: root
+        group: root
+        # Parola iceren dosya: sadece root okur.
+        mode: "0600"
+      # Loga parola dusmesin; changed/ok yine gorunur, icerik gorunmez.
+      no_log: true

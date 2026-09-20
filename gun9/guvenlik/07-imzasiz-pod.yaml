@@ -1,0 +1,15 @@
+# Demo 9 adim 4 — imzasiz bir image (hazirlikta elle push edilen 1.4.0) ile pod deneme
+apiVersion: v1
+kind: Pod
+metadata:
+  name: imzasiz-deneme
+  namespace: test
+spec:
+  imagePullSecrets:
+    - name: registry-giris
+  containers:
+    - name: uygulama
+      image: gitlab.local:5050/root/k8s-demo/uygulama:1.4.0
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000

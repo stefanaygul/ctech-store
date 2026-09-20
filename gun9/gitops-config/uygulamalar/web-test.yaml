@@ -1,0 +1,28 @@
+# Ajana (Argo CD) ne izleyecegini soyleyen tanim: test ortami
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: web-test
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: http://gitlab.local:8929/root/gitops-config.git
+    targetRevision: main
+    path: chart
+    helm:
+      valueFiles:
+        - ../ortamlar/test/values.yaml
+        - ../ortamlar/test/surum.yaml
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: test
+
+  syncPolicy:
+    automated:
+      prune: true          # repodan silinen nesne cluster'dan da silinir
+      selfHeal: true       # DRIFT DUZELTME: elle yapilan degisiklik geri alinir
+    syncOptions:
+      - CreateNamespace=true

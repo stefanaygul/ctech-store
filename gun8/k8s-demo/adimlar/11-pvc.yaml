@@ -1,0 +1,39 @@
+# Demo 11 — PVC + pod; dosya yaz, pod sil, yenisinde durdugunu goster
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: veri
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: veritabani
+  labels:
+    app: db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      containers:
+        - name: db
+          image: busybox:1.36
+          command: ["sh", "-c", "echo hazir > /data/durum.txt; sleep 3600"]
+          volumeMounts:
+            - name: veri
+              mountPath: /data
+      volumes:
+        - name: veri
+          persistentVolumeClaim:
+            claimName: veri

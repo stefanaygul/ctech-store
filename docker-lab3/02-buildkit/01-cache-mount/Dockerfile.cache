@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1.7
+# ============================================================
+# CACHE MOUNT — SONRASI
+# Context: 02-buildkit/01-cache-mount/
+#   docker build -t lab3:pip-cache -f Dockerfile.cache .
+#
+# --mount=type=cache ile /root/.cache/pip KATMANIN DIŞINDA, BuildKit'in
+# kalıcı cache'inde tutulur. Katman yeniden üretilse bile paketler
+# DİSKTEN gelir, ağdan inmez.
+#
+# sharing=locked  -> aynı cache'i kullanan paralel build'ler sıraya girer
+# sharing=shared  -> (default) eş zamanlı erişim
+# id=...          -> farklı projeler cache'i karıştırmasın diye isim alanı
+# ============================================================
+FROM python:3.12-slim
+
+WORKDIR /app
+COPY requirements.txt .
+
+RUN --mount=type=cache,id=pip,target=/root/.cache/pip,sharing=locked \
+    pip install -r requirements.txt
+#   ^ dikkat: --no-cache-dir YOK. Cache'in dolmasını İSTİYORUZ.
+
+COPY app.py .
+CMD ["python", "app.py"]

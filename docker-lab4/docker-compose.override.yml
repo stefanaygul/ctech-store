@@ -1,0 +1,21 @@
+# ============================================================
+# DEV farkları — docker-compose.override.yml OTOMATİK yüklenir.
+# `docker compose up` = docker-compose.yml + docker-compose.override.yml
+#
+# Buraya sadece dev'e ÖZGÜ olanı yaz. Ortak olan base'de kalsın.
+# ============================================================
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: app    # dev'de duz metin yeterli
+    ports:
+      - "15432:5432"            # dev'de DB'ye disaridan psql ile baglanabilelim
+
+  api:
+    ports:
+      - "18080:8080"
+    environment:
+      LOG_LEVEL: debug
+    build:
+      args:
+        APP_ENV: dev

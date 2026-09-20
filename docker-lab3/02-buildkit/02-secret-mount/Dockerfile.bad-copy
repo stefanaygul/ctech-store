@@ -1,0 +1,14 @@
+# ============================================================
+# YANLIŞ #2 — Secret dosyasını COPY'leyip sonra silmek
+#   docker build -t lab3:bad-copy -f Dockerfile.bad-copy .
+#
+# Katmanlar immutable. Sonraki katmanda sildiğin dosya ÖNCEKİ katmanda durur:
+#   docker save lab3:bad-copy | tar -x -C /tmp/x && grep -r ghp_ /tmp/x
+# ============================================================
+FROM alpine:3.20
+
+COPY token.txt /tmp/token.txt
+RUN cat /tmp/token.txt > /dev/null && echo "paket çekildi"
+RUN rm -f /tmp/token.txt   # <-- image'ı KÜÇÜLTMEZ, secret'ı SİLMEZ
+
+CMD ["echo", "bad-copy"]

@@ -1,0 +1,12 @@
+$ npm test
+
+> siparis-servisi@1.0.0 test
+> jest test/unit --reporters=default --reporters=jest-junit
+
+sh: jest: not found
+Uploading artifacts for failed job
+Uploading artifacts...
+WARNING: raporlar/unit.xml: no matching files. Ensure that the artifact path is relative to the working directory (/builds/root/ci-demo-bozuk)
+ERROR: No files to upload
+Cleaning up project directory and file based variables
+ERROR: Job failed: exit code 127

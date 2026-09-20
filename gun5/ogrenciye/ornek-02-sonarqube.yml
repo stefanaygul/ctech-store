@@ -1,0 +1,51 @@
+# Bu ornek: SonarQube analiz job'i, quality gate beklemesi ve scanner cache'i.
+# Demo 6'da iki adimda canli yazildi. Isaretli uc satir atolye senaryolarinin
+# kok nedenidir; birini silin, senaryo elinizde.
+
+stages:
+  - test
+  - analiz
+
+variables:
+  # KRITIK (senaryo-3): tam git gecmisi. GitLab varsayilan olarak 20 commit
+  # ceker; SonarQube "yeni kod" ve "kim yazdi" bilgisini blame'den alir,
+  # gecmis yoksa blame sessizce basarisiz olur.
+  GIT_DEPTH: 0
+
+test:
+  stage: test
+  image: node:20-alpine
+  tags:
+    - docker
+  script:
+    - npm ci --prefer-offline --no-audit --no-fund
+    - npm test
+  artifacts:
+    paths:
+      - coverage/
+
+sonar-analiz:
+  stage: analiz
+  # SonarQube'un JS analizoru Node 22+ ister; uygulamanin surumuyle ilgisi yok.
+  # Alpine degil: sunucu, scanner icin JRE'yi glibc tabanli Linux'a sunuyor.
+  image: node:22-slim
+  tags:
+    - docker
+  needs: [test]
+  variables:
+    # KRITIK (senaryo-4): indirilenler proje dizinine yazilsin ki cache gorsun.
+    SONAR_USER_HOME: "$CI_PROJECT_DIR/.sonar"
+  cache:
+    # KRITIK (senaryo-4): JRE + scanner motoru + eklentiler (~100 MB) her
+    # analizde yeniden inmesin. Uzak bir SonarQube'da bu dakikalar demek.
+    key: sonar-scanner
+    paths:
+      - .sonar/cache/
+  script:
+    - npm install -g @sonar/scan
+    # SONAR_HOST_URL ve SONAR_TOKEN CI degiskeni olarak tanimli (token maskeli).
+    # Proje ayarlari depodaki sonar-project.properties dosyasindan okunur.
+    # KRITIK (senaryo-1): wait=true olmadan analiz yuklenir ve job yesil biter;
+    # gate kirmizi olsa bile pipeline durmaz. timeout, sunucu gecikirse job'in
+    # sonsuza kadar asili kalmamasi icin.
+    - sonar-scanner-npm -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300

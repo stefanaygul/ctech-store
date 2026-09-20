@@ -1,0 +1,18 @@
+# Demo 11, ikinci yari: check mode'un goremedigi gorev.
+# --check ile calistirin: shell gorevi "skipped" doner, rapor eksik kalir.
+# Bilerek shell kullaniliyor; atolye senaryo-4'un kok nedeni bu.
+- name: Check mode ve shell
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: site kok dizini var olsun
+      ansible.builtin.file:
+        path: "{{ site_kok }}"
+        state: directory
+        mode: "0755"
+
+    - name: uygulama surumunu kaydet (shell)
+      # check mode bu gorevi atlar: Ansible kabuk komutunun ne yapacagini
+      # bilemez, calistirmaz ve "skipped" der. Gercek kosuda calisir.
+      # Duzeltme: copy modulu, ya da shell sartsa check_mode: false + changed_when.
+      ansible.builtin.shell: echo "surum=1.2.0" > {{ site_kok }}/SURUM

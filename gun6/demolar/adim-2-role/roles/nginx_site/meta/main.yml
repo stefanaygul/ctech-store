@@ -1,0 +1,10 @@
+galaxy_info:
+  author: egitmen
+  description: Nginx ile tek site yapilandirmasi (Gun 6 demo)
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - noble
+dependencies: []

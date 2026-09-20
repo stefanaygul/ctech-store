@@ -1,0 +1,6 @@
+apiVersion: v2
+name: web
+description: siparis-servisi web katmani (Gun 8'de yazilan chart, Gun 9'da dagitim reposuna tasindi)
+type: application
+version: 0.2.0
+appVersion: "1.5.0"

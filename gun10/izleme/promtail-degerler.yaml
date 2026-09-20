@@ -1,0 +1,12 @@
+# promtail: her node'da bir kopya (DaemonSet). Node'daki container log dosyalarini okur,
+# pod etiketlerini (namespace, pod, container, app) ekler ve Loki'ye gonderir.
+config:
+  clients:
+    - url: http://loki.istio-system.svc.cluster.local:3100/loki/api/v1/push
+  snippets:
+    # Gurultu filtreleme: probe istekleri zaten uygulamada loglanmiyor; sidecar access log'unda da ayikla
+    pipelineStages:
+      - cri: {}
+      - drop:
+          expression: '.*(/health|/ready).*'
+          drop_counter_reason: probe

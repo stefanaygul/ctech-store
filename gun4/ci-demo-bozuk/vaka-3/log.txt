@@ -1,0 +1,12 @@
+$ npm ci --prefer-offline --no-audit --no-fund
+npm ERR! code EBADENGINE
+npm ERR! engine Unsupported engine
+npm ERR! engine Not compatible with your version of node/npm: siparis-servisi@1.0.0
+npm ERR! notsup Not compatible with your version of node/npm: siparis-servisi@1.0.0
+npm ERR! notsup Required: {"node":">=20"}
+npm ERR! notsup Actual:   {"npm":"8.19.4","node":"v16.20.2"}
+
+npm ERR! A complete log of this run can be found in:
+npm ERR!     /builds/root/ci-demo-bozuk/.npm/_logs/2026-09-09T22_00_03_869Z-debug-0.log
+Cleaning up project directory and file based variables
+ERROR: Job failed: exit code 1

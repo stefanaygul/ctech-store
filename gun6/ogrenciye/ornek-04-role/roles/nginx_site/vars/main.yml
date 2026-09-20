@@ -1,0 +1,8 @@
+# vars/: role'un "ic sabitleri". Oncelik merdiveninin ustlerinde; inventory
+# bunlari ezemez. Kullanicinin degistirmesi beklenmeyen, role'un kendi
+# calismasi icin gereken degerler buraya. Paket adi degisirse role degisir,
+# envanter degil.
+nginx_paket: nginx
+nginx_servis: nginx
+nginx_site_dizini: /etc/nginx/sites-available
+nginx_etkin_dizini: /etc/nginx/sites-enabled

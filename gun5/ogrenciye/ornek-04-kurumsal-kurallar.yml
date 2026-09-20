@@ -1,0 +1,62 @@
+# Bu ornek: dort kurumsal Semgrep kurali - yasak loglama, birlestirmeyle loglama,
+# yasak API ve SQL birlestirme. Demo 4'te ucuncusu canli yazildi.
+# Calistirma: semgrep --config ornek-04-kurumsal-kurallar.yml --error src
+rules:
+  - id: kurum.konsola-loglama-yasak
+    languages: [javascript]
+    severity: WARNING
+    message: >-
+      console.* ile loglama yasak. Kurumsal logger kullanin (src/logger.js):
+      yapisal JSON uretir, seviye tasir, merkezi toplamaya uygundur.
+    # Metot adi metavariable: log, error, warn, debug hepsi yakalanir.
+    pattern: console.$METOT(...)
+    # Logger modulunun kendisi console kullanmiyor ama ileride kullanirsa
+    # o tek istisna olsun; kurali orada kapatiyoruz.
+    paths:
+      exclude:
+        - src/logger.js
+
+  - id: kurum.string-birlestirme-ile-loglama
+    languages: [javascript]
+    severity: WARNING
+    message: >-
+      Log mesajini string birlestirmeyle kurmayin; degiskenleri ikinci
+      argumanda alan olarak verin: logger.info('siparis olusturuldu', { id }).
+      Birlestirme yapisal logu bozar ve arama yapilamaz hale getirir.
+    # "..." herhangi bir string literal, $DEGISKEN birlestirilen ifade.
+    # <... ...> "ilk argumanin icinde herhangi bir yerde" demek: uc parcali
+    # 'a' + x + 'b' + y gibi zincirler de yakalanir, duz desen onlari kacirir.
+    pattern-either:
+      - pattern: logger.$METOT(<... "..." + $DEGISKEN ...>, ...)
+      - pattern: logger.$METOT(<... $DEGISKEN + "..." ...>, ...)
+
+  - id: kurum.child-process-yasak
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      child_process dogrudan cagrilamaz. Kabuk komutu calistirmak hem
+      enjeksiyon riskidir hem de container icinde o araclarin varligina
+      bagimlilik yaratir. Ihtiyac varsa altyapi ekibiyle konusun.
+    pattern-either:
+      - pattern: require('child_process')
+      - pattern: require('node:child_process')
+      - pattern: import $X from 'child_process'
+
+  - id: kurum.sql-string-birlestirme
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      SQL sorgusu string birlestirmeyle kurulmus: SQL injection. Parametreli
+      sorgu kullanin: query('... WHERE musteri = $1', [musteri]).
+      SonarQube Community bu sinifi gormez (taint analizi yok); bu kural onun
+      bosluguna bakiyor.
+    # $DB herhangi bir nesne (pool, client, db). <... ...> birlestirmeyi
+    # sorgu string'inin neresinde olursa olsun yakalar. Ikinci desen, sorgunun
+    # once bir degiskene atandigi hali icin: iki ifade arasindaki "..." araya
+    # baska satirlar girebilir demek.
+    pattern-either:
+      - pattern: $DB.query(<... "..." + $GIRDI ...>, ...)
+      - pattern: |
+          $SORGU = <... "..." + $GIRDI ...>;
+          ...
+          $DB.query($SORGU, ...)

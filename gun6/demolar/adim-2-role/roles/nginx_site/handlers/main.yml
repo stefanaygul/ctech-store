@@ -1,0 +1,4 @@
+- name: nginx yeniden baslat
+  ansible.builtin.service:
+    name: "{{ nginx_servis }}"
+    state: restarted

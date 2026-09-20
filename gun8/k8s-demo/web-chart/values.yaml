@@ -1,0 +1,12 @@
+replicaCount: 3
+image:
+  repository: uygulama
+  tag: "1.4.0"
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8080
+  nodePort: 30080
+config:
+  logLevel: info
+  appPort: "8080"

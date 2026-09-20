@@ -1,0 +1,66 @@
+# ci-demo-hazir - calisir durumda teslim edilen pipeline.
+# Demo 1 (runner davranisi), Demo 2 (services ile DB), Demo 3 (cache) bu dosya uzerinden anlatilir.
+
+stages:
+  - build
+  - test
+
+default:
+  image: node:20-alpine
+  tags:
+    - docker
+
+variables:
+  # npm kendi cache'ini varsayilan olarak ~/.npm altina yazar; orasi job
+  # bittiginde yok olur. Proje dizinine tasiyoruz ki cache: paths gorebilsin.
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+build:
+  stage: build
+  cache:
+    # Anahtar branch bazli: iki branch farkli bagimlilik setindeyse
+    # birbirinin cache'ini bozmaz.
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .npm/
+  script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  artifacts:
+    # node_modules artifact olarak gecer: test job'lari kurulumu tekrarlamaz.
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+unit-test:
+  stage: test
+  needs: [build]
+  script:
+    - npm test
+  artifacts:
+    # Job kirmizi dondugunde de rapor yuklensin; asil ihtiyac o an.
+    when: always
+    reports:
+      junit: raporlar/unit.xml
+
+entegrasyon-test:
+  stage: test
+  needs: [build]
+  services:
+    - name: postgres:16-alpine
+      # Job icinden erisilecek ad. Yazmazsaniz GitLab image adindan turetir
+      # ("postgres"); acikca vermek hem okunur hem de baska bir imaja
+      # gectiginizde baglanti bilgisini degistirmek zorunda birakmaz.
+      alias: veritabani
+  variables:
+    POSTGRES_USER: siparis
+    POSTGRES_PASSWORD: siparis
+    POSTGRES_DB: siparisdb
+    # Ayni degiskenler hem service container'ini kuruyor hem uygulamaya
+    # baglanti bilgisi veriyor; tek kaynak, iki tuketici.
+    PGHOST: veritabani
+  script:
+    - npm run test:entegrasyon
+  artifacts:
+    when: always
+    reports:
+      junit: raporlar/entegrasyon.xml

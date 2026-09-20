@@ -1,0 +1,30 @@
+# Demo 9 — bellek limiti dusuk + BELLEK_TUKET_MB -> OOMKilled
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-oom
+  labels:
+    app: web-oom
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web-oom
+  template:
+    metadata:
+      labels:
+        app: web-oom
+    spec:
+      containers:
+        - name: uygulama
+          image: "uygulama:1.4.0"
+          env:
+            - name: BELLEK_TUKET_MB
+              value: "200"
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "128Mi"   # 200 MB ayirma denemesi -> OOMKilled
+              cpu: "200m"

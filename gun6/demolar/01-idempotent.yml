@@ -1,0 +1,16 @@
+# Demo 1, ikinci yari: ayni is, uygun modulle.
+# Ilk calistirma "changed", ikincisi "ok"; dosya degismez. Ayri dosya: shell
+# demosunun biraktigi dosyayla karismasin.
+- name: Idempotent yol
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  tasks:
+    - name: dosyada uyari satiri bulunsun
+      # Modul "sunu yap" degil "su durumda ol" der. Satir varsa dokunmaz,
+      # yoksa ekler; ikisini de dogru raporlar. Idempotency bu ayrimdir.
+      ansible.builtin.lineinfile:
+        path: /tmp/idempotency-modul.txt
+        line: "Bu dosya Ansible ile yonetiliyor"
+        create: true

@@ -1,0 +1,69 @@
+# ============================================================
+# TEMEL (base) — her ortamda ortak olan tanım.
+# Ortama özgü hiçbir şey burada YOK: port yayını yok, debug yok, replica yok.
+#
+#   docker compose config          -> birleşmiş sonucu gör
+#   docker compose up -d --wait    -> base + override.yml (dev) otomatik
+# ============================================================
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: appdb
+      # POSTGRES_PASSWORD burada YOK: dev override'da düz değer,
+      # prod'da secret dosyası olarak geliyor. Ortama özgü olan base'e girmez.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d appdb -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: .
+    environment:
+      DB_ADDR: db:5432
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 2s
+
+  # --- PROFILES ---
+  # profiles alan tanımlı servis, o profil ADIYLA istenmedikçe HİÇ başlamaz.
+  # `docker compose up` bu servisi görmezden gelir.
+  #   docker compose --profile test up seed
+  seed:
+    image: postgres:16-alpine
+    profiles: ["test"]
+    environment:
+      PGPASSWORD: app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      psql -h db -U app -d appdb -v ON_ERROR_STOP=1 -c
+      "CREATE TABLE IF NOT EXISTS orders(id serial primary key, amount int);
+       INSERT INTO orders(amount) SELECT (random()*100)::int FROM generate_series(1,50);
+       SELECT count(*) AS uretilen_kayit FROM orders;"
+
+  # Sadece geliştirirken lazım olan yardımcı araç.
+  #   docker compose --profile tools up -d adminer
+  adminer:
+    image: adminer:4
+    profiles: ["tools"]
+    ports:
+      - "18081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

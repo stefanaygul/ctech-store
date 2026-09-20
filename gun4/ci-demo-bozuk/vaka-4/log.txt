@@ -1,0 +1,37 @@
+$ npm test
+
+> siparis-servisi@1.0.0 test
+> jest test/unit --reporters=default --reporters=jest-junit
+
+PASS test/unit/toplam.test.js
+FAIL test/unit/hesapla.test.js
+● Test suite failed to run
+
+Cannot find module 'dayjs' from 'src/app.js'
+
+Require stack:
+src/app.js
+test/unit/hesapla.test.js
+
+1 | const express = require('express');
+> 2 | const dayjs = require('dayjs');
+|               ^
+3 | const { siparisToplami } = require('./toplam');
+4 | const { pool } = require('./db');
+5 |
+
+at Resolver._throwModNotFoundError (node_modules/jest-resolve/build/resolver.js:427:11)
+at Object.require (src/app.js:2:15)
+at Object.require (test/unit/hesapla.test.js:2:29)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        0.405 s
+Ran all test suites matching /test\/unit/i.
+Uploading artifacts for failed job
+Uploading artifacts...
+raporlar/unit.xml: found 1 matching artifact files and directories
+Uploading artifacts as "junit" to coordinator... 201 Created  correlation_id=01M2431GKW3D9N407B1SS1RT7C id=83 status=201 token=64_8TXFyb
+Cleaning up project directory and file based variables
+ERROR: Job failed: exit code 1

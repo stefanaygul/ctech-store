@@ -1,0 +1,21 @@
+# YEDEK: bulut erisimi derste calismazsa. Ayni uc ad, ayni gruplar; hedefler
+# yerel Docker container'lari.
+# Devreye almak: ansible.cfg'de inventory = inventory/yedek-docker.yml
+# Baglanti docker exec; SSH, anahtar, IP yok. community.docker gerekir.
+all:
+  vars:
+    ansible_connection: community.docker.docker
+    ansible_user: root
+    ansible_become: false
+  hosts:
+    web-01:
+    web-02:
+    db-01:
+  children:
+    web:
+      hosts:
+        web-01:
+        web-02:
+    db:
+      hosts:
+        db-01:

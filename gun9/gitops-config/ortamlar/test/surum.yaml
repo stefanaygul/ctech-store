@@ -1,0 +1,3 @@
+# Pipeline'in yazdigi TEK dosya. Baska hicbir seye dokunmaz.
+image:
+  tag: "1.5.0"

@@ -1,0 +1,11 @@
+# Demo 3 — once dogru hali uygula, sonra bozuklari goster
+apiVersion: v1
+kind: Pod
+metadata:
+  name: yaml-tuzak
+spec:
+  containers:
+    - name: uygulama
+      image: "uygulama:1.4.0"
+      ports:
+        - containerPort: 8080

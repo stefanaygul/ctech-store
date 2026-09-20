@@ -1,0 +1,23 @@
+# Demo 7 — Root calistirmayi yasaklayan politika, UYARI modunda (Audit)
+# Kapsam: uygulama namespace'leri. kube-system, kyverno vb. disarida kalir.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: root-calistirma-yasak
+spec:
+  validationFailureAction: Audit        # ONCE UYARI: gecer ama rapora yazilir
+  background: true
+  rules:
+    - name: root-olmayan-kullanici
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+              namespaces: ["default", "test", "uretim"]
+      validate:
+        message: "Container root olmayan kullanici ile calismali: securityContext.runAsNonRoot=true gerekli."
+        pattern:
+          spec:
+            containers:
+              - securityContext:
+                  runAsNonRoot: true

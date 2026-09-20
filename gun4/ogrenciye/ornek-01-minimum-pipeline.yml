@@ -1,0 +1,11 @@
+# Bu ornek: calisan en kucuk pipeline. Tek job, tek komut, baska hicbir sey.
+# Demo 1'de runner'in isi nasil aldigini gostermek icin kullanildi.
+
+merhaba:
+  # Etiket, job'i hangi runner'in alacagini belirler. Runner'inizin
+  # etiketiyle birebir ayni olmali, yoksa job "pending" beklemede kalir.
+  tags:
+    - docker
+  image: node:20-alpine
+  script:
+    - node --version

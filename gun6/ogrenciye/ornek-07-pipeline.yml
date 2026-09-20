@@ -1,0 +1,64 @@
+# Bu ornek: Ansible pipeline'i - lint, check mode, pre-check, deploy. Demo 12.
+# Bagimlilik: runner'da Ansible image'i; hedeflere SSH. Yollari kendi deponuza gore duzenleyin.
+#
+# On kosullar:
+#   - CI degiskeni ANSIBLE_SSH_KEY: tip File, lab-anahtar.pem icerigi
+#   - Runner'in job container'lari EC2'lerin genel IP'lerine SSH ile erisebilmeli
+#     (guvenlik grubu sizin cikis IP'nize acik; runner ayni makinede, ayni cikis IP'si)
+#   - inventory/statik.yml Terraform ciktisiyla doldurulmus ve commit'lenmis
+# NOT: bu dosya gercek EC2 sunucularla kosturulmalidir; kind ortaminda calismaz.
+
+stages:
+  - lint
+  - check
+  - precheck
+  - deploy
+
+# Ansible'in hedeflere baglanmasi icin ortak hazirlik. Anahtar CI degiskeninden
+# gelir; dosyaya yazilmaz, repoya girmez.
+.ansible-isi:
+  image: willhallonline/ansible:2.19-alpine-3.23
+  tags:
+    - docker
+  variables:
+    ANSIBLE_HOST_KEY_CHECKING: "false"
+    ANSIBLE_FORCE_COLOR: "true"
+    ANSIBLE_REMOTE_USER: ubuntu
+  before_script:
+    - chmod 600 "$ANSIBLE_SSH_KEY"
+    - export ANSIBLE_PRIVATE_KEY_FILE="$ANSIBLE_SSH_KEY"
+    - ansible --version | head -1
+
+lint:
+  stage: lint
+  # Lint icin ayri, hazir image; hedefe baglanmaz, SSH gerekmez.
+  image: pipelinecomponents/ansible-lint:edge
+  tags:
+    - docker
+  script:
+    - ansible-lint demolar/adim-2-role/adim-2-playbook.yml
+
+check:
+  stage: check
+  extends: .ansible-isi
+  script:
+    # KRITIK: --check hicbir seyi degistirmez, ne degisecegini raporlar.
+    # --diff dosya farkini gosterir. Uyari: shell/command gorevleri check
+    # mode'da atlanir; rapor eksik kalabilir (atolye senaryo-4).
+    - ansible-playbook -i inventory/statik.yml --check --diff demolar/adim-2-role/adim-2-playbook.yml
+
+pre-check:
+  stage: precheck
+  extends: .ansible-isi
+  script:
+    # Disk, bellek, port, sertifika. Biri kalirsa play durur ve deploy asamasi
+    # hic olusmaz. Kirdirmak icin: -e min_bos_disk_gb=99999
+    - ansible-playbook -i inventory/statik.yml demolar/pre-check.yml
+
+deploy:
+  stage: deploy
+  extends: .ansible-isi
+  # Uretime giden degisiklik insan onayi ister; pipeline yesil olsa bile.
+  when: manual
+  script:
+    - ansible-playbook -i inventory/statik.yml demolar/adim-2-role/adim-2-playbook.yml

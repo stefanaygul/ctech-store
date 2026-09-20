@@ -1,0 +1,7 @@
+# test ortamina ozel farklar (surum BURADA DEGIL, surum.yaml'da)
+replicaCount: 2
+service:
+  type: NodePort        # kind port yonlendirmesi: localhost:8080 -> 30080
+  nodePort: 30080
+config:
+  logLevel: debug

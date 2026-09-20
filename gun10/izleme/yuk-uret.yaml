@@ -1,0 +1,43 @@
+# Yuk uretici: mesh icinde (sidecar'li) calisir, frontend'e surekli istek atar.
+# Boylece Istio metrikleri source_workload=yuk, destination=frontend/web olarak dolar.
+# Yollar: /siparis (iki api cagrisi), / , /yavas (yapay gecikme), ara sira /hata
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: yuk
+  namespace: test
+  labels:
+    app: yuk
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: yuk
+  template:
+    metadata:
+      labels:
+        app: yuk
+        version: v1
+    spec:
+      containers:
+        - name: yuk
+          image: curlimages/curl:8.10.1
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              i=0
+              while true; do
+                i=$((i+1))
+                curl -s -o /dev/null -m 5 http://frontend/siparis
+                curl -s -o /dev/null -m 5 http://frontend/
+                [ $((i % 5)) -eq 0 ] && curl -s -o /dev/null -m 5 "http://frontend/yavas?ms=700"
+                [ $((i % 20)) -eq 0 ] && curl -s -o /dev/null -m 5 http://web/hata
+                sleep 0.5
+              done
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 100
+            allowPrivilegeEscalation: false
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 64Mi }

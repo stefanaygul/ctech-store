@@ -1,0 +1,18 @@
+# Demo 7 ikinci yari — bilincli basarisiz Job (backoffLimit yeniden deneme)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migration-fail
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: "uygulama:1.5.0"
+          command: ["./migrate.sh"]
+          env:
+            - name: FAIL
+              value: "1"

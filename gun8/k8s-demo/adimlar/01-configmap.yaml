@@ -1,0 +1,18 @@
+# Demo 1 son hali — ConfigMap (uc yoldan biri: manifest)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: uygulama-ayar
+data:
+  LOG_LEVEL: "info"
+  APP_PORT: "8080"
+---
+# Dosya olarak baglanacak ConfigMap (anahtar = dosya adi)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: uygulama-conf
+data:
+  uygulama.properties: |
+    log.level=info
+    app.port=8080

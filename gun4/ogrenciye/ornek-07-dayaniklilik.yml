@@ -1,0 +1,34 @@
+# Bu ornek: asilan, kirilan ve bilgilendirici job'lari birbirinden ayirmak.
+# Demo 7'de bu uc ayar canli olarak eklendi.
+
+default:
+  image: node:20-alpine
+  tags:
+    - docker
+
+stages:
+  - test
+
+unit-test:
+  stage: test
+  # Asilan bir job varsayilan olarak bir saat runner'i mesgul eder.
+  # Testin gercekte ne kadar surdugunu biliyorsaniz, ustune biraz koyup kesin.
+  timeout: 5m
+  retry:
+    max: 2
+    # Sadece altyapi kaynakli hatalarda tekrar dene. Kirmizi bir testi
+    # tekrar denemek hatayi gizlemekten baska ise yaramaz; ucuncu denemede
+    # yesile donen bir test, en bastan guvenilmez bir testtir.
+    when: [runner_system_failure, stuck_or_timeout_failure]
+  script:
+    - npm ci --prefer-offline --no-audit --no-fund
+    - npm test
+
+bagimlilik-denetimi:
+  stage: test
+  # Bilgilendirici bir kontrol: sonucu gorunsun ama pipeline'i durdurmasin.
+  # allow_failure job'i yesil yapmaz, sari yapar - fark budur.
+  allow_failure: true
+  script:
+    - npm ci --prefer-offline --no-audit --no-fund
+    - npm audit --audit-level=moderate

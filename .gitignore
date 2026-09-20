@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+calisma/
+gun10/kurulum/istio-1.31.0/
+.terraform/
+*.tfstate
+*.tfstate.backup
+terraform.tfvars
+*.key

@@ -1,0 +1,12 @@
+# Istio: her istegin izi Jaeger'a gitsin (%100 ornekleme; uretimde %1-10 kullanilir).
+# "jaeger" saglayicisi demo profilinde hazir tanimli (OTLP -> jaeger-collector.istio-system:4317).
+apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: mesh-default
+  namespace: istio-system
+spec:
+  tracing:
+    - providers:
+        - name: jaeger
+      randomSamplingPercentage: 100.0

@@ -1,0 +1,11 @@
+# Demo 6: bir degiskenin hangi katmandan geldigini gostermek. Hedefe baglanmaz.
+# Calistirma: ansible-playbook demolar/degisken-yazdir.yml
+#             ansible-playbook demolar/degisken-yazdir.yml -e site_port=7070
+- name: Degisken onceligi
+  hosts: web
+  gather_facts: false
+  become: false
+  tasks:
+    - name: site_port degerini yazdir
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} icin site_port = {{ site_port }}"

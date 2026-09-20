@@ -1,0 +1,172 @@
+$ npm test
+
+> siparis-servisi@1.0.0 test
+> jest test/unit --reporters=default --reporters=jest-junit
+
+FAIL test/unit/toplam.test.js
+● Test suite failed to run
+
+SyntaxError: /builds/root/ci-demo-bozuk/src/toplam.js: Unexpected token, expected "," (9:78)
+
+7 |     throw new Error('siparis en az bir kalem icermeli');
+8 |   }
+>  9 |   const araToplam = kalemler.reduce((acc, k) => acc + k.birimFiyat * k.adet, 0;
+|                                                                               ^
+10 |   const kdv = araToplam * kdvOrani;
+11 |   // Kurus hassasiyeti: iki basamaga yuvarlanmazsa 0.1 + 0.2 problemi faturaya yansir.
+12 |   return {
+
+> 1 | const { siparisToplami } = require('../../src/toplam');
+|                            ^
+2 |
+3 | describe('siparisToplami', () => {
+4 |   test('kalem tutarlarini toplar ve uzerine KDV ekler', () => {
+
+at constructor (node_modules/@babel/parser/src/parse-error.ts:96:45)
+at Parser.toParseError [as raise] (node_modules/@babel/parser/src/tokenizer/index.ts:1504:19)
+at Parser.raise [as unexpected] (node_modules/@babel/parser/src/tokenizer/index.ts:1544:16)
+at Parser.unexpected [as expect] (node_modules/@babel/parser/src/parser/util.ts:157:12)
+at Parser.expect [as parseCallExpressionArguments] (node_modules/@babel/parser/src/parser/expression.ts:1058:14)
+at Parser.parseCallExpressionArguments [as parseCoverCallAndAsyncArrowHead] (node_modules/@babel/parser/src/parser/expression.ts:949:29)
+at Parser.parseCoverCallAndAsyncArrowHead [as parseSubscript] (node_modules/@babel/parser/src/parser/expression.ts:822:19)
+at Parser.parseSubscript [as parseSubscripts] (node_modules/@babel/parser/src/parser/expression.ts:781:19)
+at Parser.parseSubscripts [as parseExprSubscripts] (node_modules/@babel/parser/src/parser/expression.ts:748:17)
+at Parser.parseExprSubscripts [as parseUpdate] (node_modules/@babel/parser/src/parser/expression.ts:721:21)
+at Parser.parseUpdate [as parseMaybeUnary] (node_modules/@babel/parser/src/parser/expression.ts:683:23)
+at Parser.parseMaybeUnary [as parseMaybeUnaryOrPrivate] (node_modules/@babel/parser/src/parser/expression.ts:417:14)
+at Parser.parseMaybeUnaryOrPrivate [as parseExprOps] (node_modules/@babel/parser/src/parser/expression.ts:429:23)
+at Parser.parseExprOps [as parseMaybeConditional] (node_modules/@babel/parser/src/parser/expression.ts:384:23)
+at Parser.parseMaybeConditional [as parseMaybeAssign] (node_modules/@babel/parser/src/parser/expression.ts:301:21)
+at parseMaybeAssign (node_modules/@babel/parser/src/parser/expression.ts:257:12)
+at Parser.callback [as allowInAnd] (node_modules/@babel/parser/src/parser/expression.ts:3222:16)
+at Parser.allowInAnd [as parseMaybeAssignAllowIn] (node_modules/@babel/parser/src/parser/expression.ts:256:17)
+at Parser.parseMaybeAssignAllowIn [as parseVar] (node_modules/@babel/parser/src/parser/statement.ts:1587:18)
+at Parser.parseVar [as parseVarStatement] (node_modules/@babel/parser/src/parser/statement.ts:1251:10)
+at Parser.parseVarStatement [as parseStatementContent] (node_modules/@babel/parser/src/parser/statement.ts:612:21)
+at Parser.parseStatementContent [as parseStatementLike] (node_modules/@babel/parser/src/parser/statement.ts:482:17)
+at Parser.parseStatementLike [as parseStatementListItem] (node_modules/@babel/parser/src/parser/statement.ts:431:17)
+at Parser.parseStatementListItem [as parseBlockOrModuleBlockBody] (node_modules/@babel/parser/src/parser/statement.ts:1444:16)
+at Parser.parseBlockOrModuleBlockBody [as parseBlockBody] (node_modules/@babel/parser/src/parser/statement.ts:1417:10)
+at Parser.parseBlockBody [as parseBlock] (node_modules/@babel/parser/src/parser/statement.ts:1385:10)
+at Parser.parseBlock [as parseFunctionBody] (node_modules/@babel/parser/src/parser/expression.ts:2651:24)
+at Parser.parseFunctionBody [as parseFunctionBodyAndFinish] (node_modules/@babel/parser/src/parser/expression.ts:2620:10)
+at parseFunctionBodyAndFinish (node_modules/@babel/parser/src/parser/statement.ts:1695:12)
+at Parser.callback [as withSmartMixTopicForbiddingContext] (node_modules/@babel/parser/src/parser/expression.ts:3201:14)
+at Parser.withSmartMixTopicForbiddingContext [as parseFunction] (node_modules/@babel/parser/src/parser/statement.ts:1693:10)
+at Parser.parseFunction [as parseFunctionStatement] (node_modules/@babel/parser/src/parser/statement.ts:1080:17)
+at Parser.parseFunctionStatement [as parseStatementContent] (node_modules/@babel/parser/src/parser/statement.ts:525:21)
+at Parser.parseStatementContent [as parseStatementLike] (node_modules/@babel/parser/src/parser/statement.ts:482:17)
+at Parser.parseStatementLike [as parseModuleItem] (node_modules/@babel/parser/src/parser/statement.ts:419:17)
+at Parser.parseModuleItem [as parseBlockOrModuleBlockBody] (node_modules/@babel/parser/src/parser/statement.ts:1443:16)
+at Parser.parseBlockOrModuleBlockBody [as parseBlockBody] (node_modules/@babel/parser/src/parser/statement.ts:1417:10)
+at Parser.parseBlockBody [as parseProgram] (node_modules/@babel/parser/src/parser/statement.ts:229:10)
+at Parser.parseProgram [as parseTopLevel] (node_modules/@babel/parser/src/parser/statement.ts:203:25)
+at Parser.parseTopLevel [as parse] (node_modules/@babel/parser/src/parser/index.ts:83:25)
+at parse (node_modules/@babel/parser/src/index.ts:86:38)
+at parser (node_modules/@babel/core/src/parser/index.ts:29:19)
+at parser.next (<anonymous>)
+at normalizeFile (node_modules/@babel/core/src/transformation/normalize-file.ts:49:24)
+at normalizeFile.next (<anonymous>)
+at run (node_modules/@babel/core/src/transformation/index.ts:41:36)
+at run.next (<anonymous>)
+at transform (node_modules/@babel/core/src/transform.ts:29:20)
+at transform.next (<anonymous>)
+at evaluateSync (node_modules/gensync/index.js:251:28)
+at sync (node_modules/gensync/index.js:89:14)
+at fn (node_modules/@babel/core/src/errors/rewrite-stack-trace.ts:99:14)
+at transformSync (node_modules/@babel/core/src/transform.ts:66:52)
+at ScriptTransformer.transformSource (node_modules/@jest/transform/build/ScriptTransformer.js:545:31)
+at ScriptTransformer._transformAndBuildScript (node_modules/@jest/transform/build/ScriptTransformer.js:674:40)
+at ScriptTransformer.transform (node_modules/@jest/transform/build/ScriptTransformer.js:726:19)
+at Object.require (test/unit/toplam.test.js:1:28)
+
+FAIL test/unit/hesapla.test.js
+● Test suite failed to run
+
+SyntaxError: /builds/root/ci-demo-bozuk/src/toplam.js: Unexpected token, expected "," (9:78)
+
+7 |     throw new Error('siparis en az bir kalem icermeli');
+8 |   }
+>  9 |   const araToplam = kalemler.reduce((acc, k) => acc + k.birimFiyat * k.adet, 0;
+|                                                                               ^
+10 |   const kdv = araToplam * kdvOrani;
+11 |   // Kurus hassasiyeti: iki basamaga yuvarlanmazsa 0.1 + 0.2 problemi faturaya yansir.
+12 |   return {
+
+1 | const express = require('express');
+> 2 | const { siparisToplami } = require('./toplam');
+|                            ^
+3 | const { pool } = require('./db');
+4 |
+5 | const SURUM = process.env.APP_VERSION || 'dev';
+
+at constructor (node_modules/@babel/parser/src/parse-error.ts:96:45)
+at Parser.toParseError [as raise] (node_modules/@babel/parser/src/tokenizer/index.ts:1504:19)
+at Parser.raise [as unexpected] (node_modules/@babel/parser/src/tokenizer/index.ts:1544:16)
+at Parser.unexpected [as expect] (node_modules/@babel/parser/src/parser/util.ts:157:12)
+at Parser.expect [as parseCallExpressionArguments] (node_modules/@babel/parser/src/parser/expression.ts:1058:14)
+at Parser.parseCallExpressionArguments [as parseCoverCallAndAsyncArrowHead] (node_modules/@babel/parser/src/parser/expression.ts:949:29)
+at Parser.parseCoverCallAndAsyncArrowHead [as parseSubscript] (node_modules/@babel/parser/src/parser/expression.ts:822:19)
+at Parser.parseSubscript [as parseSubscripts] (node_modules/@babel/parser/src/parser/expression.ts:781:19)
+at Parser.parseSubscripts [as parseExprSubscripts] (node_modules/@babel/parser/src/parser/expression.ts:748:17)
+at Parser.parseExprSubscripts [as parseUpdate] (node_modules/@babel/parser/src/parser/expression.ts:721:21)
+at Parser.parseUpdate [as parseMaybeUnary] (node_modules/@babel/parser/src/parser/expression.ts:683:23)
+at Parser.parseMaybeUnary [as parseMaybeUnaryOrPrivate] (node_modules/@babel/parser/src/parser/expression.ts:417:14)
+at Parser.parseMaybeUnaryOrPrivate [as parseExprOps] (node_modules/@babel/parser/src/parser/expression.ts:429:23)
+at Parser.parseExprOps [as parseMaybeConditional] (node_modules/@babel/parser/src/parser/expression.ts:384:23)
+at Parser.parseMaybeConditional [as parseMaybeAssign] (node_modules/@babel/parser/src/parser/expression.ts:301:21)
+at parseMaybeAssign (node_modules/@babel/parser/src/parser/expression.ts:257:12)
+at Parser.callback [as allowInAnd] (node_modules/@babel/parser/src/parser/expression.ts:3222:16)
+at Parser.allowInAnd [as parseMaybeAssignAllowIn] (node_modules/@babel/parser/src/parser/expression.ts:256:17)
+at Parser.parseMaybeAssignAllowIn [as parseVar] (node_modules/@babel/parser/src/parser/statement.ts:1587:18)
+at Parser.parseVar [as parseVarStatement] (node_modules/@babel/parser/src/parser/statement.ts:1251:10)
+at Parser.parseVarStatement [as parseStatementContent] (node_modules/@babel/parser/src/parser/statement.ts:612:21)
+at Parser.parseStatementContent [as parseStatementLike] (node_modules/@babel/parser/src/parser/statement.ts:482:17)
+at Parser.parseStatementLike [as parseStatementListItem] (node_modules/@babel/parser/src/parser/statement.ts:431:17)
+at Parser.parseStatementListItem [as parseBlockOrModuleBlockBody] (node_modules/@babel/parser/src/parser/statement.ts:1444:16)
+at Parser.parseBlockOrModuleBlockBody [as parseBlockBody] (node_modules/@babel/parser/src/parser/statement.ts:1417:10)
+at Parser.parseBlockBody [as parseBlock] (node_modules/@babel/parser/src/parser/statement.ts:1385:10)
+at Parser.parseBlock [as parseFunctionBody] (node_modules/@babel/parser/src/parser/expression.ts:2651:24)
+at Parser.parseFunctionBody [as parseFunctionBodyAndFinish] (node_modules/@babel/parser/src/parser/expression.ts:2620:10)
+at parseFunctionBodyAndFinish (node_modules/@babel/parser/src/parser/statement.ts:1695:12)
+at Parser.callback [as withSmartMixTopicForbiddingContext] (node_modules/@babel/parser/src/parser/expression.ts:3201:14)
+at Parser.withSmartMixTopicForbiddingContext [as parseFunction] (node_modules/@babel/parser/src/parser/statement.ts:1693:10)
+at Parser.parseFunction [as parseFunctionStatement] (node_modules/@babel/parser/src/parser/statement.ts:1080:17)
+at Parser.parseFunctionStatement [as parseStatementContent] (node_modules/@babel/parser/src/parser/statement.ts:525:21)
+at Parser.parseStatementContent [as parseStatementLike] (node_modules/@babel/parser/src/parser/statement.ts:482:17)
+at Parser.parseStatementLike [as parseModuleItem] (node_modules/@babel/parser/src/parser/statement.ts:419:17)
+at Parser.parseModuleItem [as parseBlockOrModuleBlockBody] (node_modules/@babel/parser/src/parser/statement.ts:1443:16)
+at Parser.parseBlockOrModuleBlockBody [as parseBlockBody] (node_modules/@babel/parser/src/parser/statement.ts:1417:10)
+at Parser.parseBlockBody [as parseProgram] (node_modules/@babel/parser/src/parser/statement.ts:229:10)
+at Parser.parseProgram [as parseTopLevel] (node_modules/@babel/parser/src/parser/statement.ts:203:25)
+at Parser.parseTopLevel [as parse] (node_modules/@babel/parser/src/parser/index.ts:83:25)
+at parse (node_modules/@babel/parser/src/index.ts:86:38)
+at parser (node_modules/@babel/core/src/parser/index.ts:29:19)
+at parser.next (<anonymous>)
+at normalizeFile (node_modules/@babel/core/src/transformation/normalize-file.ts:49:24)
+at normalizeFile.next (<anonymous>)
+at run (node_modules/@babel/core/src/transformation/index.ts:41:36)
+at run.next (<anonymous>)
+at transform (node_modules/@babel/core/src/transform.ts:29:20)
+at transform.next (<anonymous>)
+at evaluateSync (node_modules/gensync/index.js:251:28)
+at sync (node_modules/gensync/index.js:89:14)
+at fn (node_modules/@babel/core/src/errors/rewrite-stack-trace.ts:99:14)
+at transformSync (node_modules/@babel/core/src/transform.ts:66:52)
+at ScriptTransformer.transformSource (node_modules/@jest/transform/build/ScriptTransformer.js:545:31)
+at ScriptTransformer._transformAndBuildScript (node_modules/@jest/transform/build/ScriptTransformer.js:674:40)
+at ScriptTransformer.transform (node_modules/@jest/transform/build/ScriptTransformer.js:726:19)
+at Object.require (src/app.js:2:28)
+at Object.require (test/unit/hesapla.test.js:2:29)
+
+Test Suites: 2 failed, 2 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        0.473 s
+Ran all test suites matching /test\/unit/i.
+Uploading artifacts for failed job
+Uploading artifacts...
+raporlar/unit.xml: found 1 matching artifact files and directories
+Uploading artifacts as "junit" to coordinator... 201 Created  correlation_id=01M242WTV0573GF4N7MEZ1QMFW id=75 status=201 token=64_tS28AJ
+Cleaning up project directory and file based variables
+ERROR: Job failed: exit code 1

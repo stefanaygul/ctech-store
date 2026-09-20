@@ -1,0 +1,156 @@
+# ADIM 5 (Gun 10): iki servis. web (api) + frontend ayni pipeline'da build edilir, imzalanir, SBOM'u alinir;
+# gitops-config'e iki etiket birden yazilir (ayni commit = ayni surum).
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages:
+  - hazirlik
+  - dogrula
+  - image
+  - paket
+  - deploy
+
+default:
+  tags:
+    - docker
+
+variables:
+  IMAGE: "$CI_REGISTRY_IMAGE/uygulama"      # gitlab.local:5050/root/k8s-demo/uygulama
+  IMAGE_FE: "$CI_REGISTRY_IMAGE/frontend"   # gitlab.local:5050/root/k8s-demo/frontend
+  GITOPS_BRANCH: "main"                      # gitops-config'te yazilacak branch
+
+# Surum = package.json'daki surum + kisa commit sha  (orn. 1.6.0-a3f5c9d)
+surum-belirle:
+  stage: hazirlik
+  image: alpine:3.20
+  script:
+    - SURUM=$(grep '"version"' uygulama/package.json | cut -d'"' -f4)
+    - echo "VERSION=${SURUM}-${CI_COMMIT_SHORT_SHA}" > surum.env
+    - cat surum.env
+  artifacts:
+    reports:
+      dotenv: surum.env          # sonraki job'larda $VERSION hazir
+
+secret-tarama:
+  stage: dogrula
+  image:
+    name: zricethezav/gitleaks:v8.30.1
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: 0                     # TUM gecmis lazim; GitLab varsayilan sig klon yapar
+  script:
+    # git modu: bu commit'e kadarki TUM gecmisi tarar (sadece calisma agaci degil)
+    # --log-opts="$CI_COMMIT_SHA": baska branch'lerin gecmisi karismasin
+    # --redact: bulunan sir pipeline loguna duz metin yazilmasin
+    - gitleaks git . --verbose --redact --exit-code 1 --log-opts="$CI_COMMIT_SHA"
+  allow_failure: false
+
+bagimlilik-taramasi:
+  stage: dogrula
+  image:
+    name: aquasec/trivy:0.58.1
+    entrypoint: [""]
+  variables:
+    TRIVY_CACHE_DIR: "$CI_PROJECT_DIR/.trivy-cache"
+  cache:
+    key: trivy-db
+    paths: [.trivy-cache/]
+  script:
+    # package-lock.json'daki TUM (transitive dahil) bagimliliklar taranir
+    - trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress --timeout 15m .
+  allow_failure: false
+
+.docker-isi:
+  image: docker:27-cli
+  services: ["docker:27-dind"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+
+image-build-push:
+  stage: image
+  extends: .docker-isi
+  needs: [surum-belirle]
+  timeout: 15m
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -t "$IMAGE:$VERSION" --build-arg SURUM="$VERSION" uygulama/
+    - docker push "$IMAGE:$VERSION"
+    - docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE:$VERSION" | cut -d@ -f2 > digest.txt
+    - docker build -t "$IMAGE_FE:$VERSION" --build-arg SURUM="$VERSION" frontend/
+    - docker push "$IMAGE_FE:$VERSION"
+    - docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE_FE:$VERSION" | cut -d@ -f2 > digest-frontend.txt
+    - cat digest.txt digest-frontend.txt
+  artifacts:
+    paths: [digest.txt, digest-frontend.txt]
+
+sbom-uret:
+  stage: paket
+  image: alpine:3.20                 # anchore/syft image'inda shell yok; binary'yi indiriyoruz
+  needs: [surum-belirle, image-build-push]
+  variables:
+    SYFT_REGISTRY_INSECURE_USE_HTTP: "true"        # lab registry HTTP
+    SYFT_REGISTRY_AUTH_AUTHORITY: "$CI_REGISTRY"
+    SYFT_REGISTRY_AUTH_USERNAME: "$CI_REGISTRY_USER"
+    SYFT_REGISTRY_AUTH_PASSWORD: "$CI_REGISTRY_PASSWORD"
+  script:
+    - apk add --no-cache curl >/dev/null
+    - curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin v1.51.1
+    # SBOM: image icindeki her bilesenin makine okunur listesi (SPDX formati)
+    - syft "registry:$IMAGE:$VERSION" -o spdx-json > sbom.json
+    - syft "registry:$IMAGE_FE:$VERSION" -o spdx-json > sbom-frontend.json
+    - echo "SBOM paket sayisi (web / frontend):" && grep -c '"SPDXID"' sbom.json sbom-frontend.json
+  artifacts:
+    paths: [sbom.json, sbom-frontend.json]
+    expire_in: 1 year            # zafiyet cikinca geriye donuk sorgulanir
+
+image-imzala:
+  stage: paket
+  image:
+    name: gcr.io/projectsigstore/cosign:v2.5.3-dev   # -dev: shell iceren surum
+    entrypoint: [""]
+  needs: [surum-belirle, image-build-push]
+  # COSIGN_PRIVATE_KEY (ozel anahtar icerigi) ve COSIGN_PASSWORD: GitLab'da maskeli degiskenler
+  script:
+    - DIGEST=$(cat digest.txt)
+    - DIGEST_FE=$(cat digest-frontend.txt)
+    # imza DIGEST uzerine atilir; icerik degisirse gecersiz olur.
+    # --tlog-upload=false: internet'teki seffaflik loguna (Rekor) yazma (lab kapali ortam)
+    - cosign sign --yes --tlog-upload=false --key env://COSIGN_PRIVATE_KEY
+        --registry-username "$CI_REGISTRY_USER" --registry-password "$CI_REGISTRY_PASSWORD"
+        --allow-http-registry "$IMAGE@$DIGEST"
+    - cosign sign --yes --tlog-upload=false --key env://COSIGN_PRIVATE_KEY
+        --registry-username "$CI_REGISTRY_USER" --registry-password "$CI_REGISTRY_PASSWORD"
+        --allow-http-registry "$IMAGE_FE@$DIGEST_FE"
+    # dogrulama (ayni public key ile): imza registry'de image'in yanina .sig etiketiyle konur
+    - echo "$COSIGN_PUBLIC_KEY" > cosign.pub
+    - cosign verify --key cosign.pub --insecure-ignore-tlog --allow-http-registry
+        --registry-username "$CI_REGISTRY_USER" --registry-password "$CI_REGISTRY_PASSWORD"
+        "$IMAGE@$DIGEST" | head -5
+
+gitops-guncelle:
+  stage: deploy
+  image:
+    name: alpine/git:2.45.2
+    entrypoint: [""]                 # image'in entrypoint'i git; shell icin sifirla
+  needs: [surum-belirle, image-build-push, image-imzala]
+  # GITOPS_TOKEN: gitops-config reposuna yazma yetkili token (GitLab'da maskeli degisken)
+  script:
+    - git clone -b "$GITOPS_BRANCH" "http://oauth2:${GITOPS_TOKEN}@gitlab.local:8929/root/gitops-config.git"
+    - cd gitops-config
+    - git config user.name "pipeline"
+    - git config user.email "pipeline@gitlab.local"
+    - |
+      cat > ortamlar/test/surum.yaml <<EOF
+      # Pipeline'in yazdigi TEK dosya. Iki servis ayni commit'ten cikar, ayni etiketi tasir.
+      image:
+        tag: "$VERSION"
+      frontend:
+        image:
+          tag: "$VERSION"
+      EOF
+    - git diff
+    - 'git commit -am "test: $VERSION (k8s-demo@$CI_COMMIT_SHORT_SHA)"'
+    - git push origin "$GITOPS_BRANCH"
+    - echo "test ortami surumu $VERSION olarak yazildi; ajan uygulayacak"

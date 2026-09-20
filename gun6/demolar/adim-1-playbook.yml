@@ -1,0 +1,60 @@
+# Adim 1 - Demo 4: sablon, handler ve servis yonetimi iceren duz playbook.
+# Bu dosya adimin sonundaki tam haldir. Canli yazilan kisim: sablon gorevi,
+# notify satiri ve handlers blogu.
+# Uc kosu: 1. changed, 2. ok, 3. ok.
+- name: Nginx site kurulumu
+  hosts: web
+  tasks:
+    - name: nginx kurulu olsun
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        # Her kosuda apt update yapmasin; bir saat icinde tazeyse gecsin.
+        cache_valid_time: 3600
+
+    - name: site kok dizini var olsun
+      ansible.builtin.file:
+        path: "{{ site_kok }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: "0755"
+
+    - name: site yapilandirmasi sablondan uretilsin
+      ansible.builtin.template:
+        src: templates/nginx-site.conf.j2
+        dest: "/etc/nginx/sites-available/{{ site_adi }}.conf"
+        owner: root
+        group: root
+        mode: "0644"
+      # KRITIK: notify olmadan dosya degisir ama nginx eski yapilandirmayla
+      # calismaya devam eder. Atolye senaryo-3'un kok nedeni bu satirin yoklugu.
+      notify: nginx yeniden baslat
+
+    - name: site etkin olsun
+      ansible.builtin.file:
+        src: "/etc/nginx/sites-available/{{ site_adi }}.conf"
+        dest: "/etc/nginx/sites-enabled/{{ site_adi }}.conf"
+        state: link
+      notify: nginx yeniden baslat
+
+    - name: varsayilan site kapali olsun
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: nginx yeniden baslat
+
+    - name: nginx calisiyor ve acilista basliyor olsun
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    # Handler yalnizca bir gorev "changed" dondugunde, play'in sonunda, bir
+    # kez calisir. Uc gorev bildirse de tek restart olur.
+    - name: nginx yeniden baslat
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

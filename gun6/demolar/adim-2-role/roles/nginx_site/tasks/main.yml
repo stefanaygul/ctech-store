@@ -1,0 +1,50 @@
+# nginx_site role'unun gorevleri. adim-1-playbook.yml'deki gorevlerin aynisi;
+# degisen tek sey yer.
+- name: nginx kurulu olsun
+  ansible.builtin.apt:
+    name: "{{ nginx_paket }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: site kok dizini var olsun
+  ansible.builtin.file:
+    path: "{{ site_kok }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0755"
+
+- name: site yapilandirmasi sablondan uretilsin
+  ansible.builtin.template:
+    src: site.conf.j2
+    dest: "{{ nginx_site_dizini }}/{{ site_adi }}.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: nginx yeniden baslat
+
+- name: site etkin olsun
+  ansible.builtin.file:
+    src: "{{ nginx_site_dizini }}/{{ site_adi }}.conf"
+    dest: "{{ nginx_etkin_dizini }}/{{ site_adi }}.conf"
+    state: link
+  notify: nginx yeniden baslat
+
+# Bilincli lint bulgusu 1 (Demo 10): gorevin adi yok.
+- ansible.builtin.file:
+    path: "{{ nginx_etkin_dizini }}/default"
+    state: absent
+  notify: nginx yeniden baslat
+
+# Bilincli lint bulgusu 2 (Demo 10): shell kullanilmis, command yeterdi.
+# changed_when: false oldugu icin idempotency bozulmaz; sadece lint kizar.
+- name: nginx yapilandirmasi gecerli mi
+  ansible.builtin.shell: nginx -t
+  changed_when: false
+
+- name: nginx calisiyor ve acilista basliyor olsun
+  ansible.builtin.service:
+    name: "{{ nginx_servis }}"
+    state: started
+    enabled: true

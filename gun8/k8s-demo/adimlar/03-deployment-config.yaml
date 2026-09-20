@@ -1,0 +1,55 @@
+# Demo 2 son hali — Canli 1/4: ConfigMap env + dosya olarak
+# On kosul: 01-configmap.yaml uygulanmis
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: uygulama
+          image: "uygulama:1.4.0"
+          ports:
+            - containerPort: 8080
+          env:
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: uygulama-ayar
+                  key: LOG_LEVEL
+            - name: APP_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: uygulama-ayar
+                  key: APP_PORT
+          volumeMounts:
+            - name: ayar
+              mountPath: /etc/uygulama
+              readOnly: true
+      volumes:
+        - name: ayar
+          configMap:
+            name: uygulama-conf
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080

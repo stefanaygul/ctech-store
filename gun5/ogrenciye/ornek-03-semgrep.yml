@@ -1,0 +1,25 @@
+# Bu ornek: Semgrep'i pipeline'da kosturmak ve bulgulari artifact olarak vermek.
+# Demo 4 ve Demo 5'te kullanildi. Kural dosyalari depoda .semgrep/ altinda.
+
+stages:
+  - analiz
+
+semgrep:
+  stage: analiz
+  # Resmi image; icinde semgrep ve kabuk var, entrypoint sorunu yok.
+  image: semgrep/semgrep
+  tags:
+    - docker
+  script:
+    # Iki kural seti birden: kurumsal kurallar ve registry'den indirilip yerel
+    # tutulan hazir set. --metrics=off: telemetri gonderme.
+    # --error: bulgu varsa 1 ile cik. Bu bayrak yoksa Semgrep sadece rapor yazar,
+    # pipeline yesil kalir - SonarQube'daki qualitygate.wait'in karsiligi.
+    - semgrep --config .semgrep/kurumsal-kurallar.yml --config .semgrep/hazir-kurallar-js.yml --metrics=off --error --json --output semgrep-bulgular.json src
+  # Kademeli benimseme: ilk haftalar sari (bilgilendirir, durdurmaz). Ekip
+  # temizledikce bu satir silinir ve job kirmiziya cevrilir.
+  allow_failure: true
+  artifacts:
+    when: always
+    paths:
+      - semgrep-bulgular.json

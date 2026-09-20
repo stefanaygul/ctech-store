@@ -1,0 +1,33 @@
+# ============================================================
+# SONRASI — Aşamalar birbirine bağımlı DEĞİL → BuildKit hepsini AYNI ANDA koşar.
+# Context: 02-buildkit/03-parallel-stages/
+#   docker build --no-cache -t lab3:par -f Dockerfile.parallel .
+#   # progress'i satır satır görmek için:
+#   docker build --no-cache --progress=plain -t lab3:par -f Dockerfile.parallel .
+#
+# Üçü de `base`'den türüyor, birbirini beklemiyor.
+# Toplam süre = max(5, 5, 5) = ~5 sn
+#
+# BuildKit build'i bir DAG olarak çözer: aynı seviyedeki düğümler paralel,
+# kullanılmayan dallar hiç çalıştırılmaz (dead-branch elimination).
+# Paralellik sınırı: BUILDKIT_MAX_PARALLELISM (buildkitd config).
+# ============================================================
+FROM alpine:3.20 AS base
+RUN apk add --no-cache coreutils
+
+FROM base AS lint
+RUN echo "lint  başladı" && sleep 5 && echo "lint  bitti"
+
+FROM base AS test
+RUN echo "test  başladı" && sleep 5 && echo "test  bitti"
+
+FROM base AS build
+RUN echo "build başladı" && sleep 5 && echo "build bitti" && echo v1 > /out.txt
+
+# Son stage üçünü de "topluyor" → lint/test geçmeden image üretilmez,
+# ama üçü paralel koştuğu için bedava gecikme yok.
+FROM alpine:3.20 AS prod
+COPY --from=lint  /etc/hostname /tmp/lint.ok
+COPY --from=test  /etc/hostname /tmp/test.ok
+COPY --from=build /out.txt      /app/version.txt
+CMD ["cat", "/app/version.txt"]

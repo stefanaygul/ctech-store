@@ -1,0 +1,12 @@
+# Role'u test container'ina uygular. Molecule bunu iki kez calistirir:
+# ikinci kosuda changed varsa "idempotence" adimi basarisiz olur.
+- name: Converge
+  hosts: all
+  become: true
+  vars:
+    site_port: 8080
+    upstream_sunucular:
+      - 127.0.0.1:3000
+      - 127.0.0.1:3001
+  roles:
+    - role: nginx_site

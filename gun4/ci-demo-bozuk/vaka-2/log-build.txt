@@ -1,0 +1,6 @@
+Uploading artifacts for successful job
+Uploading artifacts...
+WARNING: node-modules/: no matching files. Ensure that the artifact path is relative to the working directory (/builds/root/ci-demo-bozuk)
+ERROR: No files to upload
+Cleaning up project directory and file based variables
+Job succeeded

@@ -1,0 +1,10 @@
+# web grubu. all.yml'deki ayni isimli degiskeni ezer.
+site_adi: siparis
+site_kok: /var/www/siparis
+worker_baglanti: 1024
+# Demo 6: all.yml 80 diyordu; web grubu 8080. Guvenlik grubu bu portu aciyor.
+site_port: 8080
+# Sablondaki dongu bu listeyi gezer.
+upstream_sunucular:
+  - 127.0.0.1:3000
+  - 127.0.0.1:3001

@@ -1,0 +1,40 @@
+# Adim 1 - Demo 4: bagimlilik kurulumu, test, artifact ve cache.
+# Bu dosya adim 1'in sonundaki .gitlab-ci.yml'in tam halidir.
+
+stages:
+  - build
+  - test
+
+default:
+  image: node:20-alpine
+  tags:
+    - docker
+
+variables:
+  # npm cache'i varsayilan olarak ~/.npm'e yazar; job bitince yok olur.
+  # Proje dizinine tasiyoruz ki cache: paths gorebilsin.
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+build:
+  stage: build
+  cache:
+    # Branch bazli anahtar: iki branch birbirinin cache'ini bozmaz.
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .npm/
+  script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+unit-test:
+  stage: test
+  needs: [build]
+  script:
+    - npm test
+  artifacts:
+    when: always
+    reports:
+      junit: raporlar/unit.xml

@@ -1,0 +1,7 @@
+# Adim 2 - Demo 5: ayni is, role yapisinda. Playbook artik "ne yapilacagini"
+# degil "hangi role'un uygulanacagini" soyluyor.
+# Calistirma (gun6 dizininden): ansible-playbook demolar/adim-2-role/adim-2-playbook.yml
+- name: Nginx site kurulumu
+  hosts: web
+  roles:
+    - nginx_site

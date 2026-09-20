@@ -1,0 +1,59 @@
+# Bu ornek: bes farkli tetikleyicinin tek dosyada nasil ayrildigi.
+# Demo 8'de merge request kurallari bu mantikla yazildi.
+
+default:
+  image: node:20-alpine
+  tags:
+    - docker
+
+# workflow, pipeline'in hic olusup olusmayacagina karar verir. Job rules'i
+# ise olusmus bir pipeline icinde hangi job'larin yer alacagina karar verir.
+# Ikisi ayri katman; workflow eler, rules secer.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+her-zaman:
+  script:
+    - echo "kaynak=$CI_PIPELINE_SOURCE ref=$CI_COMMIT_REF_NAME"
+
+merge-request-kontrolu:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - echo "MR !$CI_MERGE_REQUEST_IID kontrol ediliyor"
+
+ana-branch-yayini:
+  # Dikkat: bu kural zamanlanmis pipeline'da da eslesir. Schedule main
+  # uzerinde calistiginda CI_COMMIT_BRANCH yine "main"dir. Kurallar
+  # tetikleyiciyi degil durumu sorgular; ikisini karistirmak yaygin bir hata.
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - echo "ana branch'e girdi, yayina hazir"
+
+surum-etiketi:
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - 'echo "surum etiketi: $CI_COMMIT_TAG"'
+
+gecelik-kontrol:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  script:
+    - echo "zamanlanmis kontrol"
+
+elle-baslatilan:
+  rules:
+    # when: manual tek basina yetmez; job'in pipeline'a girmesi de gerekir.
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  # Manuel job basarisiz olursa pipeline'i dusurmesin diye.
+  allow_failure: true
+  script:
+    - echo "elle tetiklendi"

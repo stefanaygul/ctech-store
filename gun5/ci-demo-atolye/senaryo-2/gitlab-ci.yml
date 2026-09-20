@@ -1,0 +1,49 @@
+# ci-demo-atolye - main branch'teki DOGRU pipeline: test + coverage, SonarQube
+# analizi ve gate. Dort senaryo branch'i bunun uzerinde tek bir seyi bozar.
+
+stages:
+  - test
+  - analiz
+
+default:
+  tags:
+    - docker
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  # KRITIK: tam git gecmisi. Eksik cekilirse SonarQube yeni kodu hesaplayamaz.
+  GIT_DEPTH: 0
+
+test:
+  stage: test
+  image: node:20-alpine
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .npm/
+  script:
+    - npm ci --prefer-offline --no-audit --no-fund
+    - npm test
+  coverage: '/Lines\s*:\s*(\d+\.?\d*)%/'
+  artifacts:
+    when: always
+    paths:
+      - coverage/
+    reports:
+      junit: raporlar/unit.xml
+
+sonar-analiz:
+  stage: analiz
+  image: node:22-slim
+  needs: [test]
+  variables:
+    SONAR_USER_HOME: "$CI_PROJECT_DIR/.sonar"
+  # KRITIK: scanner cache'i. Olmazsa JRE ve motor her analizde yeniden iner.
+  cache:
+    key: sonar-scanner
+    paths:
+      - .sonar/cache/
+  script:
+    - npm install -g @sonar/scan
+    # KRITIK: gate beklemesi. Olmazsa analiz yuklenir, sonuc ne olursa olsun job yesil biter.
+    - sonar-scanner-npm -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300

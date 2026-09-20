@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  labels:
+    job-name: hello-job
+  name: hello-job
+  namespace: ctech
+spec:
+  selector:
+    matchLabels:
+      batch.kubernetes.io/controller-uid: 65343948-e63f-4bf6-a1f0-afbd9576022f
+  suspend: false
+  template:
+    metadata:
+      labels:
+        batch.kubernetes.io/job-name: hello-job
+        job-name: hello-job
+    spec:
+      containers:
+        - command:
+            - echo
+            - Hello K8s
+          image: busybox
+          imagePullPolicy: Always
+          name: hello-job

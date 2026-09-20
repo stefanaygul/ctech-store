@@ -1,0 +1,25 @@
+# Pipeline once bu Job'i calistirir, BITMESINI BEKLER, sonra uygulamayi gunceller.
+# Isim surumlu: her deployment'ta yeni bir Job olusur (ayni adla ikinci kez yaratilamaz).
+# Pipeline $VERSION'i sed ile yerine koyar.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migration-__VERSION__
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: registry-giris
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: migrate
+          image: "gitlab.local:5050/root/k8s-demo/uygulama:__TAG__"
+          command: ["./migrate.sh"]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false

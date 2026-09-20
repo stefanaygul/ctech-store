@@ -1,0 +1,19 @@
+# Demo 7 — Bilincli olarak root ile calisan manifest (securityContext yok)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eski-arac
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: eski-arac
+  template:
+    metadata:
+      labels:
+        app: eski-arac
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine        # varsayilan olarak root calisir

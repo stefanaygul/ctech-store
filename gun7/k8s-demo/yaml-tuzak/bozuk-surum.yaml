@@ -1,0 +1,11 @@
+# Demo 3 — tırnaksız 1.10 -> YAML sayi sayar, 1.1 olur -> ImagePullBackOff
+apiVersion: v1
+kind: Pod
+metadata:
+  name: yaml-tuzak-surum
+spec:
+  containers:
+    - name: uygulama
+      image: uygulama:1.10
+      ports:
+        - containerPort: 8080

@@ -1,0 +1,4 @@
+# Sifresiz dosya: degiskenin adi burada, degeri vault.yml'de. Bu dolayli yol
+# sayesinde "grep db_parola" sizi dogru yere goturur; sifreli dosyada arama olmaz.
+db_parola: "{{ vault_db_parola }}"
+db_kullanici: siparis

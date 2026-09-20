@@ -1,0 +1,23 @@
+# ============================================================
+# ÖNCESİ — Her adım bir öncekine bağlı → BuildKit paralelleştiremez.
+# Context: 02-buildkit/03-parallel-stages/
+#   docker build --no-cache -t lab3:seq -f Dockerfile.sequential .
+#
+# lint -> test -> build zinciri: her biri diğerinin FROM'u.
+# Toplam süre = 5 + 5 + 5 = ~15 sn
+# ============================================================
+FROM alpine:3.20 AS base
+RUN apk add --no-cache coreutils
+
+FROM base AS lint
+RUN echo "lint  başladı" && sleep 5 && echo "lint  bitti"
+
+FROM lint AS test
+RUN echo "test  başladı" && sleep 5 && echo "test  bitti"
+
+FROM test AS build
+RUN echo "build başladı" && sleep 5 && echo "build bitti"
+
+FROM alpine:3.20
+COPY --from=build /etc/hostname /app/ok
+CMD ["echo", "sequential"]

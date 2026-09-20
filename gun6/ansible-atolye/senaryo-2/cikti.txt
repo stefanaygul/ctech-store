@@ -1,0 +1,29 @@
+# ansible-playbook -i inventory/hosts.yml site.yml   (kontrol makinesinde -c local; gorevler debug+assert, hedefe dokunmaz)
+PLAY [Port kontrolu] ***********************************************************
+TASK [beklenen port] ***********************************************************
+ok: [web-01] => {
+    "msg": "web-01 site_port=9090"
+}
+ok: [web-02] => {
+    "msg": "web-02 site_port=8080"
+}
+TASK [web grubunun tamami 8080 dinlemeli] **************************************
+[ERROR]: Task failed: Action failed: web-01 8080 yerine 9090 kullaniyor
+Origin: <lab-dizini>/gun6/ansible-atolye/senaryo-2/site.yml:11:7
+ 9         msg: "{{ inventory_hostname }} site_port={{ site_port }}"
+10
+11     - name: web grubunun tamami 8080 dinlemeli
+         ^ column 7
+fatal: [web-01]: FAILED! => {
+    "assertion": "site_port == 8080",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "web-01 8080 yerine 9090 kullaniyor"
+}
+ok: [web-02] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+PLAY RECAP *********************************************************************
+web-01                     : ok=1    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+web-02                     : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   

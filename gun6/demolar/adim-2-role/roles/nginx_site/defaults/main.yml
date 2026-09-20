@@ -1,0 +1,8 @@
+# defaults/: role'un "ayarlanabilir dugmeleri". Oncelik merdiveninin en
+# altinda durur; inventory'deki group_vars/host_vars bunlari ezer. Kullanicinin
+# degistirmesi beklenen her sey buraya.
+site_adi: siparis
+site_port: 80
+site_kok: /var/www/siparis
+upstream_sunucular:
+  - 127.0.0.1:3000

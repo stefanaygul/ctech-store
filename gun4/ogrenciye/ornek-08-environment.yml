@@ -1,0 +1,33 @@
+# Bu ornek: deployment'i bir ortama baglamak ve uretim cikisini insan
+# onayina birakmak. Demo 9'da bu iki job gosterildi.
+
+default:
+  image: node:20-alpine
+  tags:
+    - docker
+
+stages:
+  - deploy
+
+deploy-test:
+  stage: deploy
+  environment:
+    # Bu isimle GitLab bir ortam kaydi tutar: hangi surum, ne zaman,
+    # hangi commit ile gitti. Operate > Environments altinda gorunur ve
+    # geri alma islemi bu kaydin uzerinden yapilir.
+    name: test
+    url: http://test.siparis.local
+  script:
+    - echo "deploy $CI_COMMIT_SHORT_SHA -> test"
+
+deploy-prod:
+  stage: deploy
+  needs: [deploy-test]
+  # Pipeline yesil olsa bile uretime kendiliginden cikmaz. when: manual
+  # job'i pipeline'a koyar ama baslatmaz; baslatan bir insandir.
+  when: manual
+  environment:
+    name: prod
+    url: http://siparis.local
+  script:
+    - echo "deploy $CI_COMMIT_SHORT_SHA -> prod"

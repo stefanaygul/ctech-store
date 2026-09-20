@@ -1,0 +1,14 @@
+# Demo 6 son hali — Canli kurulum 2/3
+# Uygulama: kubectl apply -f adimlar/02-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  type: NodePort
+  selector:
+    app: web   # Deployment'i degil, POD etiketini hedefler
+  ports:
+    - port: 80          # cluster icinden Service portu
+      targetPort: 8080  # container'in dinledigi port
+      nodePort: 30080   # kind-config extraPortMappings ile eslesmeli

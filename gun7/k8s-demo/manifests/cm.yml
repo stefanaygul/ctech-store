@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: ctech
+data:
+  APP_ENV: production
+  LOG_LEVEL: info
+  API_URL: "https://stef.example.com"
+  TIER: Frontend
+  STEF: Devops

@@ -1,0 +1,46 @@
+# Baslangic durumu: once bunu uygulayin, pod hazir olunca ConfigMap'i debug yapip
+# web.yaml'daki gibi guncelleyin (veya kubectl edit cm). Sonra senaryoyu inceleyin.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: uygulama-ayar
+data:
+  LOG_LEVEL: "info"
+  APP_PORT: "8080"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: uygulama
+          image: "uygulama:1.4.0"
+          env:
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: uygulama-ayar
+                  key: LOG_LEVEL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080

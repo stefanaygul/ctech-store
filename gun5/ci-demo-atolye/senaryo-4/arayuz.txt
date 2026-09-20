@@ -1,0 +1,7 @@
+SonarQube arayuzu (API ile alindi) - proje ci-demo-atolye, branch senaryo-4 analizinden sonra
+quality gate: OK
+  new_violations                   OK     deger=0 esik=0
+  coverage         74.6
+  new_lines        0
+  new_violations   0
+  ncloc            88

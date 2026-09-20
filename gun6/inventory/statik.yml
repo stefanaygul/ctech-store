@@ -1,0 +1,19 @@
+# Demo 3: Terraform ciktisindaki adresler ELLE yazilmis envanter.
+# "terraform output sunucular" ciktisini buraya aktarin. Bilerek elle:
+# Demo 9'da ayni bilgi etiketlerden otomatik gelecek, fark orada hissedilecek.
+all:
+  hosts:
+    web-01:
+      ansible_host: 18.117.73.62
+    web-02:
+      ansible_host: 52.15.76.35
+    db-01:
+      ansible_host: 3.128.206.56
+  children:
+    web:
+      hosts:
+        web-01:
+        web-02:
+    db:
+      hosts:
+        db-01:

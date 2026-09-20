@@ -1,0 +1,19 @@
+# ============================================================
+# YANLIŞ #1 — Token'ı ARG ile geçirmek
+# Context: 02-buildkit/02-secret-mount/
+#   docker build --build-arg NPM_TOKEN=ghp_SUPERSECRET123 -t lab3:bad-arg -f Dockerfile.bad-arg .
+#
+# ARG değeri image geçmişine yazılır. Image'ı çeken herkes okur:
+#   docker history --no-trunc lab3:bad-arg | grep -i ghp_
+# ============================================================
+FROM alpine:3.20
+
+ARG NPM_TOKEN
+
+# Token bu RUN komutunun metninde → `docker history` çıktısında görünür
+RUN echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > /root/.npmrc \
+    && echo "private repo'dan paket çekiliyor..." \
+    && rm /root/.npmrc
+#   ^ rm etsen bile geç: değer komut metninde ve build cache'inde kaldı.
+
+CMD ["echo", "bad-arg"]

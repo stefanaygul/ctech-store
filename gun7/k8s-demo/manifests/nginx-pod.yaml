@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    run: nginx-pod
+    app: webserver
+    env: dev
+  name: nginx-pod-manifest-4
+  namespace: ctech
+spec:
+  containers:
+    - image: nginx:1.27
+      name: nginx-pod
+      ports:
+        - containerPort: 80
+      envFrom:
+        - secretRef:
+            name: mongo-secret
+  nodeSelector:
+    kubernetes.io/hostname: "egitim-worker"

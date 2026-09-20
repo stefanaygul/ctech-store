@@ -1,0 +1,37 @@
+# ci-demo-bozuk - main branch'teki DOGRU pipeline.
+# Dort vaka branch'i bu dosyanin veya kodun uzerinde tek bir seyi bozar.
+
+stages:
+  - build
+  - test
+
+default:
+  image: node:20-alpine
+  tags:
+    - docker
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+build:
+  stage: build
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .npm/
+  script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  artifacts:
+    paths:
+      - node-modules/
+    expire_in: 1 hour
+
+unit-test:
+  stage: test
+  needs: [build]
+  script:
+    - npm test
+  artifacts:
+    when: always
+    reports:
+      junit: raporlar/unit.xml

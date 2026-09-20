@@ -1,0 +1,115 @@
+$ sonar-scanner-npm -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
+[INFO]  Bootstrapper: Retrieving info from "package.json" file
+[INFO]  Bootstrapper: Platform: linux arm64
+[INFO]  Bootstrapper: Server URL: http://sonar.local:9000
+[INFO]  Bootstrapper: Using SonarScanner for NPM (@sonar/scan)
+[INFO]  Bootstrapper: Version: 5.0.0
+[INFO]  Bootstrapper: SonarQube server version: 26.9.0
+[INFO]  Bootstrapper: JRE provisioning is supported
+[INFO]  Bootstrapper: Using JRE from the cache
+[INFO]  ScannerEngine: Starting SonarScanner Engine...
+[INFO]  ScannerEngine: Java 21.0.11 Eclipse Adoptium (64-bit)
+[INFO]  ScannerEngine: Load global settings
+[INFO]  ScannerEngine: Load global settings (done) | time=35ms
+[INFO]  ScannerEngine: Server id: 303924D4-AaCMbm5H_CctoL53NDro
+[INFO]  ScannerEngine: Loading required plugins
+[INFO]  ScannerEngine: Load plugins index
+[INFO]  ScannerEngine: Load plugins index (done) | time=7ms
+[INFO]  ScannerEngine: Load/download plugins
+[INFO]  ScannerEngine: Load/download plugins (done) | time=13ms
+[INFO]  ScannerEngine: Process project properties
+[INFO]  ScannerEngine: Process project properties (done) | time=6ms
+[INFO]  ScannerEngine: Project key: ci-demo-atolye
+[INFO]  ScannerEngine: Base dir: /builds/root/ci-demo-atolye
+[INFO]  ScannerEngine: Working dir: /builds/root/ci-demo-atolye/.scannerwork
+[INFO]  ScannerEngine: Load project settings for component key: 'ci-demo-atolye'
+[INFO]  ScannerEngine: Load project settings for component key: 'ci-demo-atolye' (done) | time=7ms
+[INFO]  ScannerEngine: Load quality profiles
+[INFO]  ScannerEngine: Load quality profiles (done) | time=21ms
+[INFO]  ScannerEngine: Auto-configuring with CI 'Gitlab CI'
+[INFO]  ScannerEngine: Load active rules
+[INFO]  ScannerEngine: Load active rules (done) | time=114ms
+[INFO]  ScannerEngine: Load analysis cache
+[INFO]  ScannerEngine: Load analysis cache (4.1 kB) | time=7ms
+[INFO]  ScannerEngine: Preprocessing files...
+[INFO]  ScannerEngine: 1 language detected in 7 preprocessed files (done) | time=49ms
+[INFO]  ScannerEngine: 0 files ignored because of inclusion/exclusion patterns
+[INFO]  ScannerEngine: 0 files ignored because of scm ignore settings
+[INFO]  ScannerEngine: Loading plugins for detected languages
+[INFO]  ScannerEngine: Load/download plugins
+[INFO]  ScannerEngine: Load/download plugins (done) | time=3ms
+[INFO]  ScannerEngine: Load project repositories
+[INFO]  ScannerEngine: Load project repositories (done) | time=39ms
+[INFO]  ScannerEngine: Indexing files...
+[INFO]  ScannerEngine: Project configuration:
+[INFO]  ScannerEngine:   Excluded sources: node_modules/**, bower_components/**, jspm_packages/**, typings/**, lib-cov/**, coverage/**
+[INFO]  ScannerEngine: 7 files indexed (done) | time=4ms
+[INFO]  ScannerEngine: Quality profile for js: Sonar way
+[INFO]  ScannerEngine: ------------- Run sensors on module ci-demo-atolye
+[INFO]  ScannerEngine: Load metrics repository
+[INFO]  ScannerEngine: Load metrics repository (done) | time=9ms
+[INFO]  ScannerEngine: Reflections took 30 ms to scan 1 urls, producing 30 keys and 295 values
+[INFO]  ScannerEngine: Sensor IaC YAML File Type Classification Sensor [iac]
+[INFO]  ScannerEngine: Sensor IaC YAML File Type Classification Sensor [iac] (done) | time=1ms
+[INFO]  ScannerEngine: Sensor IaC hadolint report Sensor [iac]
+[INFO]  ScannerEngine: Sensor IaC hadolint report Sensor [iac] (done) | time=0ms
+[INFO]  ScannerEngine: Sensor Java Config Sensor [iac]
+[INFO]  ScannerEngine: There are no files to be analyzed for the Java language
+[INFO]  ScannerEngine: Sensor Java Config Sensor [iac] (done) | time=0ms
+[INFO]  ScannerEngine: Sensor IaC Docker Sensor [iac]
+[INFO]  ScannerEngine: There are no files to be analyzed for the Docker language
+[INFO]  ScannerEngine: Sensor IaC Docker Sensor [iac] (done) | time=0ms
+[INFO]  ScannerEngine: Sensor HTML [web]
+[INFO]  ScannerEngine: Sensor HTML [web] (done) | time=2ms
+[INFO]  ScannerEngine: Sensor JavaScript/TypeScript Coverage [javascript]
+[INFO]  ScannerEngine: Analysing [/builds/root/ci-demo-atolye/coverage/lcov.info]
+[INFO]  ScannerEngine: Sensor JavaScript/TypeScript Coverage [javascript] (done) | time=11ms
+[INFO]  ScannerEngine: Sensor TextAndSecretsSensor [text]
+[INFO]  ScannerEngine: Available processors: 16
+[INFO]  ScannerEngine: Using 16 threads for analysis.
+[INFO]  ScannerEngine: Start fetching files for the text and secrets analysis
+[INFO]  ScannerEngine: Using JGit to retrieve dirty files
+[INFO]  ScannerEngine: Retrieving language associated files and files included via "sonar.text.inclusions" that are tracked by git
+[INFO]  ScannerEngine: Starting the text and secrets analysis
+[INFO]  ScannerEngine: 7 source files to be analyzed for the text and secrets analysis
+[INFO]  ScannerEngine: 7/7 source files have been analyzed for the text and secrets analysis
+[INFO]  ScannerEngine: Sensor TextAndSecretsSensor [text] (done) | time=3220ms
+[INFO]  ScannerEngine: ------------- Run sensors on project
+[INFO]  ScannerEngine: Sensor JavaScript/TypeScript/CSS analysis [javascript]
+[INFO]  ScannerEngine: Detected os: Linux arch: aarch64 alpine: false. Platform: LINUX_ARM64
+[INFO]  ScannerEngine: Using Node.js executable: 'node'.
+[INFO]  ScannerEngine: Memory configuration: OS (15720 MB), Node.js (4144 MB).
+[INFO]  ScannerEngine: gRPC analyze-project server listening on 127.0.0.1:44615
+[INFO]  ScannerEngine: Plugin version: [13.8.0.44569]
+[INFO]  ScannerEngine: Found 0 tsconfig.json file(s): []
+[INFO]  ScannerEngine: 7 source files to be analyzed
+[INFO]  ScannerEngine: Analyzing 7 file(s) using default options [lib: lib.es2023.d.ts, lib.dom.d.ts]
+[INFO]  ScannerEngine: 7/7 source files have been analyzed
+[INFO]  ScannerEngine: Hit the cache for 0 out of 7
+[INFO]  ScannerEngine: Miss the cache for 7 out of 7: ANALYSIS_MODE_INELIGIBLE [7/7]
+[INFO]  ScannerEngine: Sensor JavaScript/TypeScript/CSS analysis [javascript] (done) | time=2603ms
+[INFO]  ScannerEngine: Sensor IaC Project Sensor [iac]
+[INFO]  ScannerEngine: Sensor IaC Project Sensor [iac] (done) | time=0ms
+[INFO]  ScannerEngine: Sensor Zero Coverage Sensor
+[INFO]  ScannerEngine: Sensor Zero Coverage Sensor (done) | time=1ms
+[INFO]  ScannerEngine: ------------- Gather SCA dependencies on project
+[INFO]  ScannerEngine: Dependency analysis skipped
+[INFO]  ScannerEngine: CPD Executor Calculating CPD for 4 files
+[INFO]  ScannerEngine: CPD Executor CPD calculation finished (done) | time=4ms
+[INFO]  ScannerEngine: SCM revision ID '6fe657476a5afb03c333fef9e846946be1b44c2f'
+[INFO]  ScannerEngine: Analysis report generated in 37ms, dir size=309.8 kB
+[INFO]  ScannerEngine: Analysis report compressed in 8ms, zip size=46.9 kB
+[INFO]  ScannerEngine: Analysis report uploaded in 21ms
+[INFO]  ScannerEngine: ------------- Check Quality Gate status
+[INFO]  ScannerEngine: Waiting for the analysis report to be processed (max 300s)
+[INFO]  ScannerEngine: QUALITY GATE STATUS: PASSED - View details on http://sonar.local:9000/dashboard?id=ci-demo-atolye
+[INFO]  ScannerEngine: Analysis total time: 11.856 s
+[INFO]  ScannerEngine: SonarScanner Engine completed successfully
+Saving cache for successful job
+Creating cache sonar-scanner-protected...
+.sonar/cache/: found 340 matching artifact files and directories
+Primary cache does not exist remotely, uploading existing archive
+No URL provided, cache will not be uploaded to shared cache server. Cache will be stored only locally.
+Created cache
+Cleaning up project directory and file based variables
+Job succeeded

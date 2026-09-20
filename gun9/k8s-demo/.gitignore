@@ -1,0 +1,7 @@
+node_modules/
+.npm/
+.trivy-cache/
+sbom.json
+digest.txt
+ci-kubeconfig.yaml
+cosign.key

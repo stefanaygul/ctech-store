@@ -1,0 +1,33 @@
+# Pipeline'in cluster kimligi: SADECE test namespace'inde deploy edebilir (Gun 9 S2).
+# cluster-admin DEGIL. uretim'e dokunamaz.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ci-deploy
+  namespace: ci
+---
+# Uzun omurlu token (kubeconfig'e konacak). Kubernetes bu Secret'i kendisi doldurur.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ci-deploy-token
+  namespace: ci
+  annotations:
+    kubernetes.io/service-account.name: ci-deploy
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pipeline-deploy
+  namespace: test
+subjects:
+  - kind: ServiceAccount
+    name: ci-deploy
+    namespace: ci
+roleRef:
+  kind: ClusterRole
+  name: edit                 # cluster-admin DEGIL; yalnizca bu namespace'te
+  apiGroup: rbac.authorization.k8s.io
+---
+# Job'lari bekleyebilmek icin (kubectl wait job) edit yeterli; namespace listesi icin ek gerekmez.

@@ -1,0 +1,21 @@
+# senaryo-4: --check temiz, gercek kosu ikinci seferde hata.
+# Calistirma: ansible-playbook ansible-atolye/senaryo-4/site.yml --check
+#             ansible-playbook ansible-atolye/senaryo-4/site.yml   (iki kez)
+- name: Release dizini
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: site kok dizini
+      ansible.builtin.file:
+        path: "{{ site_kok }}"
+        state: directory
+        mode: "0755"
+
+    - name: release dizini olustur
+      ansible.builtin.shell: mkdir {{ site_kok }}/releases
+
+    - name: surum dosyasi
+      ansible.builtin.copy:
+        dest: "{{ site_kok }}/releases/SURUM"
+        content: "1.2.0\n"
+        mode: "0644"

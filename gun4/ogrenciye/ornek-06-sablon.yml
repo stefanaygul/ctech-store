@@ -1,0 +1,30 @@
+# Bu ornek: tekrar eden tanimlari extends ve include ile ortaklastirmak.
+# Yanindaki ci/ortak-tanimlar.yml dosyasiyla birlikte calisir.
+
+include:
+  # include dosyayi pipeline olusturulurken iceri alir. Ortak tanimlari
+  # ayri bir depoya koyup butun projelerden ayni dosyayi cagirabilirsiniz;
+  # kural degistiginde tek yer degisir.
+  - local: ci/ortak-tanimlar.yml
+
+stages:
+  - test
+
+unit-test:
+  stage: test
+  # extends birden fazla sablonu birlestirebilir. Ayni anahtar iki
+  # sablonda da varsa sondaki kazanir; job'in kendi tanimi hepsini yener.
+  extends:
+    - .node-isi
+    - .rapor-uret
+  script:
+    - npm test
+
+lint:
+  stage: test
+  extends: .node-isi
+  # Ayni sablondan geliyor ama kendi script'i var. Ortaklastirma
+  # "her sey ayni olsun" demek degil, "farki gorunur olsun" demek.
+  script:
+    - node --check src/app.js
+    - node --check src/toplam.js

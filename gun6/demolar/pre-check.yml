@@ -1,0 +1,63 @@
+# Deployment oncesi dogrulama: disk, bellek, port, sertifika. Her kontrol
+# assert ile; kalirsa play durur ve mesaj "ne, kacta, esik ne" der.
+# Demo 11-12'de bilerek kirdirilir: -e min_bos_disk_gb=99999
+- name: Deployment oncesi kontroller
+  hosts: web
+  gather_facts: true
+  vars:
+    min_bos_disk_gb: 2
+    min_bos_bellek_mb: 128
+    kontrol_port: "{{ site_port }}"
+    # Ubuntu'da ssl-cert paketiyle gelen test sertifikasi; nginx onu kurar.
+    sertifika_yolu: /etc/ssl/certs/ssl-cert-snakeoil.pem
+    sertifika_min_gun: 30
+  tasks:
+    - name: kok dosya sisteminde bos alan yeterli mi
+      ansible.builtin.assert:
+        that: (kok_bos_gb | float) >= (min_bos_disk_gb | float)
+        fail_msg: "{{ inventory_hostname }}: / uzerinde {{ kok_bos_gb }} GB bos, en az {{ min_bos_disk_gb }} GB gerekli"
+        success_msg: "disk: {{ kok_bos_gb }} GB bos"
+      vars:
+        kok_bos_gb: "{{ (ansible_facts['mounts'] | selectattr('mount', 'equalto', '/') | map(attribute='size_available') | first / 1073741824) | round(1) }}"
+
+    - name: bos bellek yeterli mi
+      ansible.builtin.assert:
+        that: ansible_facts['memfree_mb'] >= min_bos_bellek_mb
+        fail_msg: "{{ inventory_hostname }}: {{ ansible_facts['memfree_mb'] }} MB bos bellek, en az {{ min_bos_bellek_mb }} MB gerekli"
+        success_msg: "bellek: {{ ansible_facts['memfree_mb'] }} MB bos"
+
+    - name: servis portu dinleniyor mu
+      # 3 saniyede baglanti yoksa hata; deployment oncesi servisin zaten
+      # ayakta olmasi bekleniyor (ilk kurulumda bu kontrol anlamsiz, atlayin).
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: "{{ kontrol_port }}"
+        timeout: 3
+      register: port_sonuc
+      ignore_errors: true
+    - name: port kontrolu
+      ansible.builtin.assert:
+        that: port_sonuc is succeeded
+        fail_msg: "{{ inventory_hostname }}: port {{ kontrol_port }} dinlenmiyor; servis ayakta degil"
+        success_msg: "port {{ kontrol_port }} acik"
+
+    - name: sertifika suresi
+      # openssl -checkend: sure N saniyeden az kaldiysa 1 doner. Cikis kodunu
+      # kendimiz yorumluyoruz; komut degisiklik yapmaz.
+      ansible.builtin.command:
+        argv:
+          - openssl
+          - x509
+          - -checkend
+          - "{{ sertifika_min_gun * 86400 }}"
+          - -noout
+          - -in
+          - "{{ sertifika_yolu }}"
+      register: sert_sonuc
+      changed_when: false
+      failed_when: false
+    - name: sertifika kontrolu
+      ansible.builtin.assert:
+        that: sert_sonuc.rc == 0
+        fail_msg: "{{ inventory_hostname }}: {{ sertifika_yolu }} {{ sertifika_min_gun }} gun icinde doluyor ya da okunamiyor (rc={{ sert_sonuc.rc }})"
+        success_msg: "sertifika en az {{ sertifika_min_gun }} gun gecerli"

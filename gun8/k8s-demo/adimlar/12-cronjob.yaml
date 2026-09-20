@@ -1,0 +1,20 @@
+# Ornek CronJob (M11) — derste istege bagli gosterim
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: eski-kayit-temizligi
+spec:
+  schedule: "0 2 * * *"
+  timeZone: "Europe/Istanbul"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: temizlik
+              image: "uygulama:1.5.0"
+              command: ["./temizle.sh", "--older-than=30d"]

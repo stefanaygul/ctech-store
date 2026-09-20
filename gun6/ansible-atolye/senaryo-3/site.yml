@@ -1,0 +1,42 @@
+# senaryo-3: yapilandirma degisti, servis fark etmedi.
+# Calistirma (gun6 dizininden): ansible-playbook ansible-atolye/senaryo-3/site.yml
+# Sonra group_vars/web.yml'de site_port'u degistirip tekrar.
+- name: Nginx site
+  hosts: web
+  tasks:
+    - name: nginx kurulu olsun
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: site kok dizini
+      ansible.builtin.file:
+        path: "{{ site_kok }}"
+        state: directory
+        mode: "0755"
+
+    - name: site yapilandirmasi
+      ansible.builtin.template:
+        src: templates/nginx-site.conf.j2
+        dest: "/etc/nginx/sites-available/{{ site_adi }}.conf"
+        mode: "0644"
+
+    - name: site etkin
+      ansible.builtin.file:
+        src: "/etc/nginx/sites-available/{{ site_adi }}.conf"
+        dest: "/etc/nginx/sites-enabled/{{ site_adi }}.conf"
+        state: link
+
+    - name: nginx calisiyor
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: nginx yeniden baslat
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

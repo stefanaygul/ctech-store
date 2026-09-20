@@ -1,0 +1,12 @@
+# Demo 3 — bilincli girinti hatasi (ayristirma hatasi beklenir)
+# containers listesi bir seviye yanlis girintilenmis
+apiVersion: v1
+kind: Pod
+metadata:
+  name: yaml-tuzak-girinti
+spec:
+  containers:
+  - name: uygulama
+    image: "uygulama:1.4.0"
+   ports:           # <-- bu satir yanlis girinti (3 bosluk); ayristirma hatasi
+      - containerPort: 8080

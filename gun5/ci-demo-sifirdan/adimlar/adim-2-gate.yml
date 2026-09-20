@@ -1,0 +1,166 @@
+# Gun 5 / Adim 2 - Demo 6 ikinci yari: quality gate beklemesi ve siralama.
+# Bu dosya adimin sonundaki tam haldir.
+
+# Pipeline sadece iki durumda calisir: bir merge request acikken ve ana
+# branch'e girdikten sonra. Feature branch'e her push'ta pipeline baslatmak
+# runner'i mesgul eder, kimse sonucuna bakmaz.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages:
+  - build
+  - test
+  - analiz
+  - image
+  - scan
+  - push
+  - deploy
+
+default:
+  image: node:20-alpine
+  tags:
+    - docker
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  IMAJ: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+  # SonarQube "yeni kod"u git gecmisinden hesaplar. GitLab varsayilan olarak
+  # 20 commit ceker (shallow clone); 0 tam gecmis demek. Eksik cekilirse
+  # ayni bulgu her analizde "yeni" diye tekrar cikar.
+  GIT_DEPTH: 0
+
+build:
+  stage: build
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .npm/
+  script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+unit-test:
+  stage: test
+  needs: [build]
+  script:
+    - npm test
+  # Jest'in "Lines : 61.5%" satirindan yuzdeyi okur; job listesinde ve MR
+  # widget'inda gorunur. Regex yanlissa hata vermez, sadece bos kalir.
+  coverage: '/Lines\s*:\s*(\d+\.?\d*)%/'
+  artifacts:
+    when: always
+    paths:
+      - coverage/
+    reports:
+      junit: raporlar/unit.xml
+      # MR diff'inde hangi satirin test edildigini boyar.
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+
+sonar-analiz:
+  stage: analiz
+  # SonarQube'un JS analizoru Node 22+ ister; uygulamanin calistigi surumle
+  # ilgisi yok. Alpine degil: sunucu JRE'yi glibc icin sunuyor.
+  image: node:22-slim
+  needs: [unit-test]
+  variables: {SONAR_USER_HOME: "$CI_PROJECT_DIR/.sonar"}
+  # JRE ve scanner motoru ~100 MB; cache olmazsa her analiz bastan indirir.
+  cache: {key: sonar-scanner, paths: [.sonar/cache/]}
+  script:
+    - npm install -g @sonar/scan
+    # SONAR_HOST_URL ve SONAR_TOKEN instance seviyesinde CI degiskeni; token maskeli.
+    # wait=true olmadan analiz rapor yukler ve yesil biter; gate kirmizi olsa
+    # bile pipeline durmaz (senaryo-1). timeout: gate hesabi uzarsa job
+    # sonsuza kadar beklemesin.
+    - sonar-scanner-npm -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
+
+.docker-isi:
+  image: docker:27-cli
+  services: ["docker:27-dind"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+
+image-build:
+  stage: image
+  extends: .docker-isi
+  # Gate'ten gecmemis koddan image uretilmez; siralamayi acikca yaziyoruz.
+  needs: [sonar-analiz]
+  # Asilan bir build'i saatlerce beklemek yerine 10 dakikada kesiyoruz.
+  timeout: 10m
+  retry:
+    max: 2
+    # Sadece altyapi kaynakli hatalarda tekrar dene. Testi kirmizi olan bir
+    # job'i tekrar denemek hatayi gizlemekten baska ise yaramaz.
+    when: [runner_system_failure, stuck_or_timeout_failure]
+  script:
+    - docker build -t "$IMAJ" .
+    - docker save "$IMAJ" -o imaj.tar
+  artifacts:
+    paths:
+      - imaj.tar
+
+bagimlilik-denetimi:
+  stage: test
+  needs: [build]
+  # Bilgilendirici bir kontrol; pipeline'i durdurmasi istenmiyor. Esik bilerek
+  # dusuk: bu projede orta seviyeli bulgular var, job kirmizi doner ama
+  # allow_failure sayesinde pipeline gecer. Sari ile kirmizi farki budur.
+  allow_failure: true
+  script:
+    - npm audit --audit-level=moderate
+
+scan:
+  stage: scan
+  # Bu image'in ENTRYPOINT'i dogrudan trivy; bosaltilmazsa GitLab'in
+  # calistirdigi kabuk trivy'ye alt komut gibi gecer ve job patlar.
+  image: {name: "aquasec/trivy:0.58.1", entrypoint: [""]}
+  needs: [image-build]
+  # Zafiyet veritabani ~60 MB. Cache'lenmezse her tarama onu bastan indirir;
+  # yavas bir baglantida job'in kendisinden uzun surer.
+  variables: {TRIVY_CACHE_DIR: .trivycache}
+  cache: {key: trivy-db, paths: [.trivycache/]}
+  script:
+    # --pkg-types os: temel image'in isletim sistemi paketleri taraniyor.
+    # Uygulama bagimliliklari npm audit'in isi; iki katman iki arac.
+    # --exit-code 1 olmadan tarama sadece rapor uretir, pipeline'i durdurmaz.
+    - trivy image --input imaj.tar --exit-code 1 --severity CRITICAL --pkg-types os --timeout 15m --no-progress
+
+push:
+  stage: push
+  extends: .docker-isi
+  # Zincirin can alici yeri: scan kirmizi ise bu job hic baslamaz.
+  needs: [image-build, scan]
+  # MR pipeline'inda image uretilir ve taranir ama registry'ye gitmez;
+  # oraya sadece ana branch'e giren kod cikar.
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - docker load -i imaj.tar
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker push "$IMAJ"
+
+deploy-test:
+  stage: deploy
+  environment:
+    # GitLab bu isimle bir ortam kaydi tutar: hangi surumun nereye ne zaman
+    # gittigi Operate > Environments altinda gorunur.
+    name: test
+    url: http://test.siparis.local
+  script:
+    - echo "deploy $IMAJ -> test"
+
+deploy-prod:
+  stage: deploy
+  # Uretime cikis insan karari; pipeline yesil olsa bile kendiliginden gitmez.
+  when: manual
+  environment:
+    name: prod
+  script:
+    - echo "deploy $IMAJ -> prod"

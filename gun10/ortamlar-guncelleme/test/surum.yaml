@@ -1,0 +1,6 @@
+# Pipeline'in yazdigi TEK dosya. Iki servis ayni commit'ten cikar, ayni etiketi tasir.
+image:
+  tag: "1.7.0"
+frontend:
+  image:
+    tag: "1.7.0"

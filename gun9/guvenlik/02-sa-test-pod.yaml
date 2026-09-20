@@ -1,0 +1,20 @@
+# Demo 6 — servis hesabini bir pod'a baglayip icinden API'ye erisim
+apiVersion: v1
+kind: Pod
+metadata:
+  name: yetki-testi
+  namespace: uretim
+spec:
+  serviceAccountName: uygulama-sa
+  # automountServiceAccountToken: false   # API'ye ihtiyaci olmayan pod'larda KAPATIN
+  containers:
+    - name: kubectl
+      image: alpine/k8s:1.31.1          # kubectl + helm iceren kucuk image (kind load ile yuklu)
+      command: ["sleep", "3600"]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000                  # image root'la gelir; sayisal UID veriyoruz (Demo 7 politikasiyla uyumlu)
+        allowPrivilegeEscalation: false
+      env:
+        - name: HOME
+          value: /tmp                    # kubectl onbellek dizini yazabilsin

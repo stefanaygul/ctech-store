@@ -1,0 +1,11 @@
+{
+  "name": "siparis-servisi",
+  "version": "1.6.0",
+  "private": true,
+  "description": "Kubernetes gunleri icin sadelestirilmis siparis servisi",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "express": "4.19.2"
+  }
+}

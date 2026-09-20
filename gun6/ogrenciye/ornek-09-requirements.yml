@@ -1,0 +1,8 @@
+# Bu ornek: collection bagimliliklari, surumleri sabit. Demo 9.
+# Kurulum: ansible-galaxy collection install -r ornek-09-requirements.yml ; pip install boto3 botocore
+  # Dinamik envanter (aws_ec2 plugin). ansible.builtin'de yok; Galaxy'den gelir.
+  - name: amazon.aws
+    version: "9.5.0"
+  # Yedek envanter (yerel container'lara docker exec) ve Molecule'un docker surucusu.
+  - name: community.docker
+    version: "5.3.0"

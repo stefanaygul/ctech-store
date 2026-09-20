@@ -1,0 +1,44 @@
+# Bu ornek: build ve test'i ayirmak, aralarinda artifact, disarisiyla cache.
+# Demo 4'te sifirdan yazilan pipeline'in ilk adimi buydu.
+
+stages:
+  - build
+  - test
+
+default:
+  image: node:20-alpine
+  tags:
+    - docker
+
+variables:
+  # npm cache'ini varsayilan yerinden (~/.npm) proje dizinine aliyoruz;
+  # cache: paths yalnizca proje dizini altini gorebilir.
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+build:
+  stage: build
+  cache:
+    # Branch bazli anahtar. Ayni anahtari butun branch'lere verirseniz
+    # bir branch'in bagimlilik listesi digerine sizar.
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .npm/
+  script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  artifacts:
+    # Cache ile artifact ayni sey degil: cache pipeline'lar arasi bir
+    # hizlandirma, artifact ayni pipeline icindeki job'lar arasi teslimat.
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+unit-test:
+  stage: test
+  needs: [build]
+  script:
+    - npm test
+  artifacts:
+    # Job kirmizi dondugunde de rapor yuklensin; asil ihtiyac o an.
+    when: always
+    reports:
+      junit: raporlar/unit.xml

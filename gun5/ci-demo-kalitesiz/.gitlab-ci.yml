@@ -1,0 +1,71 @@
+# ci-demo-kalitesiz: test + coverage, SonarQube analizi ve Semgrep.
+# Demo 3, 4 ve 5 bu deponun bulgularini gezer; pipeline analizi guncel tutar.
+
+stages:
+  - test
+  - analiz
+
+default:
+  tags:
+    - docker
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  # SonarQube "yeni kod"u git gecmisinden hesaplar. GitLab varsayilan olarak
+  # 20 commit ceker (shallow clone); 0 tam gecmis demek.
+  GIT_DEPTH: 0
+
+test:
+  stage: test
+  image: node:20-alpine
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .npm/
+  script:
+    - npm ci --prefer-offline --no-audit --no-fund
+    - npm test
+  # Jest'in "Lines : 16.33%" satirindan yuzdeyi okur; job sayfasinda ve
+  # MR'da gorunur.
+  coverage: '/Lines\s*:\s*(\d+\.?\d*)%/'
+  artifacts:
+    when: always
+    paths:
+      - coverage/
+    reports:
+      junit: raporlar/unit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+
+sonar-analiz:
+  stage: analiz
+  # SonarQube'un JS analizoru Node 22+ ister; uygulamanin calistigi surumle
+  # ilgisi yok. Alpine olmamasinin sebebi: sunucu JRE'yi glibc icin sunuyor.
+  image: node:22-slim
+  needs: [test]
+  variables:
+    SONAR_USER_HOME: "$CI_PROJECT_DIR/.sonar"
+  # JRE ve scanner motoru ~100 MB; cache olmazsa her analiz bastan indirir.
+  cache:
+    key: sonar-scanner
+    paths:
+      - .sonar/cache/
+  script:
+    - npm install -g @sonar/scan
+    - sonar-scanner-npm
+
+semgrep:
+  stage: analiz
+  image: semgrep/semgrep
+  needs: []
+  # Kalitesiz depoda bulgu olmasi normal; job kirmizi doner ama pipeline'i
+  # durdurmasin. Demo 6'da kapiyi zorunlu yapmanin karsiligi burada
+  # allow_failure'i kaldirmaktir.
+  allow_failure: true
+  script:
+    - semgrep --config .semgrep/kurumsal-kurallar.yml --config .semgrep/hazir-kurallar-js.yml --metrics=off --error --json --output semgrep-bulgular.json src
+  artifacts:
+    when: always
+    paths:
+      - semgrep-bulgular.json

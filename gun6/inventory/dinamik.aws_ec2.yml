@@ -1,0 +1,24 @@
+# Demo 9: ayni uc sunucu, adresler ve gruplar AWS'den okunur.
+# Dosya adi "*.aws_ec2.yml" ile bitmeli; Ansible eklentiyi buradan tanir.
+# Gerekli: amazon.aws collection'i (requirements.yml) ve boto3.
+# Kullanim: ansible-inventory -i inventory/dinamik.aws_ec2.yml --graph
+plugin: amazon.aws.aws_ec2
+regions:
+  - us-east-2
+filters:
+  # Yalnizca egitim sunuculari; hesaptaki baska hicbir sey gorunmesin.
+  tag:Environment: egitim
+  instance-state-name: running
+# KRITIK: Role etiketi Ansible grubu olur. Terraform'da "Role = web" yazan
+# sunucular "web" grubuna duser; statik envanterdeki children blogu buna
+# donusuyor. prefix bos: grup adi "web", "aws_ec2_web" degil.
+keyed_groups:
+  - key: tags.Role
+    prefix: ""
+    separator: ""
+# Sunucu adi Name etiketinden (web-01), AWS'in i-0abc... kimliginden degil.
+hostnames:
+  - tag:Name
+# Baglanti icin genel IP; kullanici adi group_vars/all.yml'den geliyor.
+compose:
+  ansible_host: public_ip_address

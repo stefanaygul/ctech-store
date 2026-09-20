@@ -1,0 +1,29 @@
+# Demo 6 — Dar yetkili servis hesabi: yalnizca ConfigMap okuyabilir (uretim namespace'i)
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: uygulama-sa
+  namespace: uretim
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: configmap-okuyucu
+  namespace: uretim
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list", "watch"]     # SADECE OKUMA
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: uygulama-configmap
+  namespace: uretim
+subjects:
+  - kind: ServiceAccount
+    name: uygulama-sa
+roleRef:
+  kind: Role
+  name: configmap-okuyucu
+  apiGroup: rbac.authorization.k8s.io

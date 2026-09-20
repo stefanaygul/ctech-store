@@ -1,0 +1,17 @@
+# ============================================================
+# CACHE MOUNT — ÖNCESİ (klasik yöntem)
+# Context: 02-buildkit/01-cache-mount/
+#   docker build -t lab3:pip-nocache -f Dockerfile.no-cache .
+# ============================================================
+FROM python:3.12-slim
+
+WORKDIR /app
+COPY requirements.txt .
+
+# pip indirdiği wheel'leri /root/.cache/pip'e yazar; bu klasör KATMANIN İÇİNDE.
+# requirements.txt tek karakter değişince bu katman invalidate olur ve
+# tüm paketler yeniden AĞDAN iner. (pandas ~12 MB, her seferinde.)
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app.py .
+CMD ["python", "app.py"]

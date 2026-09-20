@@ -1,0 +1,475 @@
+{
+ "title": "siparis-servisi - uretim",
+ "uid": "siparis-uretim",
+ "tags": [
+  "gun10",
+  "siparis"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "10s",
+ "time": {
+  "from": "now-15m",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "stat",
+   "title": "Istek hizi (istek/sn)",
+   "description": "Soru: trafik normal mi?",
+   "gridPos": {
+    "h": 6,
+    "w": 6,
+    "x": 0,
+    "y": 0
+   },
+   "datasource": {
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus"
+     },
+     "expr": "sum(rate(istio_requests_total{reporter=\"destination\", destination_service=~\"(web|frontend).*\"}[2m])) by (destination_service)",
+     "legendFormat": "{{destination_service}}",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "textMode": "value_and_name"
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Hata orani (5xx / toplam)",
+   "description": "Soru: kullanici hata aliyor mu?",
+   "gridPos": {
+    "h": 6,
+    "w": 6,
+    "x": 6,
+    "y": 0
+   },
+   "datasource": {
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus"
+     },
+     "expr": "sum(rate(istio_requests_total{reporter=\"destination\", destination_service=~\"(web|frontend).*\", response_code=~\"5..\"}[2m])) by (destination_service) / sum(rate(istio_requests_total{reporter=\"destination\", destination_service=~\"(web|frontend).*\"}[2m])) by (destination_service)",
+     "legendFormat": "{{destination_service}}",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 0.01
+       },
+       {
+        "color": "red",
+        "value": 0.05
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "textMode": "value_and_name"
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Gecikme 99. dilim",
+   "description": "Soru: yavas mi?",
+   "gridPos": {
+    "h": 6,
+    "w": 6,
+    "x": 12,
+    "y": 0
+   },
+   "datasource": {
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus"
+     },
+     "expr": "histogram_quantile(0.99, sum(rate(istio_request_duration_milliseconds_bucket{reporter=\"destination\", destination_service=~\"(web|frontend).*\"}[2m])) by (le, destination_service))",
+     "legendFormat": "{{destination_service}}",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 500
+       },
+       {
+        "color": "red",
+        "value": 1000
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "textMode": "value_and_name"
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Doygunluk: CPU (uretim pod'lari)",
+   "description": "Soru: kapasite sikisiyor mu? (toplam cekirdek kullanimi)",
+   "gridPos": {
+    "h": 6,
+    "w": 6,
+    "x": 18,
+    "y": 0
+   },
+   "datasource": {
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus"
+     },
+     "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"uretim\", container!=\"\", container!=\"POD\"}[2m]))",
+     "legendFormat": "{{destination_service}}",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 0.5
+       },
+       {
+        "color": "red",
+        "value": 0.8
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "textMode": "value_and_name"
+   }
+  },
+  {
+   "id": 5,
+   "type": "timeseries",
+   "title": "Istek hizi - servis bazinda",
+   "description": "sum(rate(istio_requests_total[2m])) by (destination_service)",
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 0,
+    "y": 6
+   },
+   "datasource": {
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus"
+     },
+     "expr": "sum(rate(istio_requests_total{reporter=\"destination\", destination_service=~\"(web|frontend).*\"}[2m])) by (destination_service)",
+     "legendFormat": "{{destination_service}}",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "id": 6,
+   "type": "timeseries",
+   "title": "Hata orani - servis bazinda",
+   "description": "5xx / toplam",
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 12,
+    "y": 6
+   },
+   "datasource": {
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus"
+     },
+     "expr": "sum(rate(istio_requests_total{reporter=\"destination\", destination_service=~\"(web|frontend).*\", response_code=~\"5..\"}[2m])) by (destination_service) / sum(rate(istio_requests_total{reporter=\"destination\", destination_service=~\"(web|frontend).*\"}[2m])) by (destination_service)",
+     "legendFormat": "{{destination_service}}",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "Gecikme 99. dilim - servis bazinda",
+   "description": "histogram_quantile(0.99, ...)",
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 0,
+    "y": 15
+   },
+   "datasource": {
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus"
+     },
+     "expr": "histogram_quantile(0.99, sum(rate(istio_request_duration_milliseconds_bucket{reporter=\"destination\", destination_service=~\"(web|frontend).*\"}[2m])) by (le, destination_service))",
+     "legendFormat": "{{destination_service}}",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Yanit kodu dagilimi",
+   "description": "Kac 200, kac 500?",
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 12,
+    "y": 15
+   },
+   "datasource": {
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus"
+     },
+     "expr": "sum(rate(istio_requests_total{reporter=\"destination\", destination_service=~\"(web|frontend).*\"}[2m])) by (response_code)",
+     "legendFormat": "{{response_code}}",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "id": 9,
+   "type": "timeseries",
+   "title": "CPU - pod bazinda",
+   "description": "Doygunluk ayrintisi",
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 0,
+    "y": 24
+   },
+   "datasource": {
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus"
+     },
+     "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"uretim\", container!=\"\", container!=\"POD\"}[2m])) by (pod)",
+     "legendFormat": "{{pod}}",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "id": 10,
+   "type": "timeseries",
+   "title": "Bellek - pod bazinda",
+   "description": "Bellek limitine yaklasan var mi?",
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 12,
+    "y": 24
+   },
+   "datasource": {
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus"
+     },
+     "expr": "sum(container_memory_working_set_bytes{namespace=\"uretim\", container!=\"\", container!=\"POD\"}) by (pod)",
+     "legendFormat": "{{pod}}",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  }
+ ],
+ "templating": {
+  "list": []
+ }
+}

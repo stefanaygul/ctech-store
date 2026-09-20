@@ -1,0 +1,8 @@
+.vault-parola
+*.retry
+terraform-demo/.terraform/
+terraform-demo/*.tfstate
+terraform-demo/*.tfstate.*
+terraform-demo/terraform.tfvars
+tfplan
+molecule/*/.molecule/

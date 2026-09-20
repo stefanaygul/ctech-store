@@ -1,0 +1,4 @@
+# Tek sunucuya ozel deger. Demo 6'nin kirilma noktasi ve atolye senaryo-2'nin
+# kok nedeni: group_vars/web.yml 8080 der, web-01 9090 dinler.
+# (Guvenlik grubu 9090'i da aciyor ki curl ile gosterilebilsin.)
+site_port: 9090

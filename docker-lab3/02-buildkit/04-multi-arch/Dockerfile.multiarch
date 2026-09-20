@@ -1,0 +1,42 @@
+# syntax=docker/dockerfile:1.7
+# ============================================================
+# DOĞRU multi-arch — cross-compile (emülasyon YOK)
+# Context: docker-lab3/
+#   docker buildx build --platform linux/amd64,linux/arm64 \
+#     -t <registry>/lab3:1.0.0 --push \
+#     -f 02-buildkit/04-multi-arch/Dockerfile.multiarch .
+#
+# BuildKit'in otomatik ARG'ları:
+#   BUILDPLATFORM / BUILDARCH  -> build'in KOŞTUĞU makine (senin laptop)
+#   TARGETPLATFORM / TARGETOS / TARGETARCH / TARGETVARIANT -> ÜRETİLEN image
+#
+# --platform=$BUILDPLATFORM ile builder her zaman NATIVE koşar,
+# Go'ya GOOS/GOARCH verip cross-compile ettiririz. Emülasyon devre dışı.
+# ============================================================
+FROM --platform=$BUILDPLATFORM golang:1.23-alpine AS builder
+
+ARG TARGETOS
+ARG TARGETARCH
+ARG TARGETVARIANT
+ARG BUILDPLATFORM
+ARG APP_VERSION=1.0.0
+
+WORKDIR /src
+COPY app/go.mod ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY app/ ./
+
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build,id=gobuild-$TARGETARCH \
+    echo "building on ${BUILDPLATFORM} for ${TARGETOS}/${TARGETARCH}${TARGETVARIANT}" \
+    && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
+       go build -trimpath -ldflags="-s -w -X main.version=${APP_VERSION}-${TARGETARCH}" \
+       -o /out/server .
+
+# Runtime stage TARGETPLATFORM'da (default) → doğru mimarinin base'i seçilir
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates && adduser -D -u 10001 appuser
+COPY --from=builder /out/server /usr/local/bin/server
+USER appuser
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/server"]

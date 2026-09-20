@@ -1,0 +1,51 @@
+# Senaryo 1 — ConfigMap guncellendi, uygulama eski degerle
+# Belirti: CM'de yeni deger var; pod env eski.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: uygulama-ayar
+data:
+  LOG_LEVEL: "debug"   # "guncellenmis" — pod hâlâ eskiyi gosterir
+  APP_PORT: "8080"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+      # configmap-ozet annotation YOK — bilincli
+    spec:
+      containers:
+        - name: uygulama
+          image: "uygulama:1.4.0"
+          ports:
+            - containerPort: 8080
+          env:
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: uygulama-ayar
+                  key: LOG_LEVEL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080

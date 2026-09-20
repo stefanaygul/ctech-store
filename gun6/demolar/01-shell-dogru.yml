@@ -1,0 +1,22 @@
+# shell kacinilmazsa dogru yazim. Atolye senaryo-1'in cozumu.
+# Kural: shell/command kullaniyorsaniz changed_when ve failed_when'i siz
+# yazarsiniz; Ansible sizin yerinize bilemez.
+- name: shell ile idempotent yazim
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  tasks:
+    - name: dosyada uyari satiri bulunsun (shell, kontrollu)
+      ansible.builtin.shell: |
+        if grep -qxF "Bu dosya Ansible ile yonetiliyor" /tmp/idempotency-demo.txt 2>/dev/null; then
+          echo "VAR"
+        else
+          echo "Bu dosya Ansible ile yonetiliyor" >> /tmp/idempotency-demo.txt
+          echo "EKLENDI"
+        fi
+      register: sonuc
+      # KRITIK: degisiklik olup olmadigini komutun ciktisindan biz soyluyoruz.
+      changed_when: sonuc.stdout == "EKLENDI"
+      # Komut sifir dondugu surece basarili; beklenmedik cikti da hata.
+      failed_when: sonuc.rc != 0 or sonuc.stdout not in ["VAR", "EKLENDI"]

@@ -1,0 +1,13 @@
+# Demo 1, birinci yari: shell ile dosyaya satir eklemek. Kontrol makinesinde
+# calisir (sunucu gerekmez): ansible-playbook demolar/01-idempotent-degil.yml
+# Iki kez calistirin: satir iki kez yazilir, her seferinde "changed".
+- name: Idempotent olmayan yol
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  tasks:
+    - name: dosyaya uyari satiri ekle (shell)
+      # Kabuk komutu ne yaptigini bilmez: satir zaten var mi diye bakmaz,
+      # sonucunu da raporlayamaz. Ansible her calismayi "degisti" sayar.
+      ansible.builtin.shell: echo "Bu dosya Ansible ile yonetiliyor" >> /tmp/idempotency-demo.txt

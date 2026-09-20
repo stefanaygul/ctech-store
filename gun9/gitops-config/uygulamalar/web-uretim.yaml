@@ -1,0 +1,28 @@
+# Ajana (Argo CD) ne izleyecegini soyleyen tanim: uretim ortami
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: web-uretim
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: http://gitlab.local:8929/root/gitops-config.git
+    targetRevision: main
+    path: chart
+    helm:
+      valueFiles:
+        - ../ortamlar/uretim/values.yaml
+        - ../ortamlar/uretim/surum.yaml
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: uretim
+
+  syncPolicy:
+    automated:
+      prune: true          # repodan silinen nesne cluster'dan da silinir
+      selfHeal: true       # DRIFT DUZELTME: elle yapilan degisiklik geri alinir
+    syncOptions:
+      - CreateNamespace=true

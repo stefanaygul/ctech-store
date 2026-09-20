@@ -1,0 +1,6 @@
+# Bu dosya yalnizca merge request ile degisir (test'ten promosyon).
+image:
+  tag: "1.7.0"
+frontend:
+  image:
+    tag: "1.7.0"

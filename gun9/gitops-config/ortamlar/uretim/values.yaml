@@ -1,0 +1,6 @@
+# uretim ortamina ozel farklar (surum BURADA DEGIL, surum.yaml'da)
+replicaCount: 3
+service:
+  type: ClusterIP       # erisim: kubectl -n uretim port-forward svc/web 8082:80
+config:
+  logLevel: info

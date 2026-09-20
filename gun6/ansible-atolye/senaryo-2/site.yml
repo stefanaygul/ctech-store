@@ -1,0 +1,14 @@
+# senaryo-2: web grubunun tamami 8080 dinlemeli; biri dinlemiyor.
+# Calistirma (bu dizinden): ansible-playbook -i inventory/hosts.yml site.yml
+- name: Port kontrolu
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: beklenen port
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} site_port={{ site_port }}"
+
+    - name: web grubunun tamami 8080 dinlemeli
+      ansible.builtin.assert:
+        that: site_port == 8080
+        fail_msg: "{{ inventory_hostname }} 8080 yerine {{ site_port }} kullaniyor"

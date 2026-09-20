@@ -1,0 +1,43 @@
+# Demo 9 — Cluster tarafinda imza dogrulama: kurumsal registry'den gelen image'lar
+# pipeline'in anahtariyla IMZALI degilse pod olusturulamaz.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: imza-dogrulama
+spec:
+  validationFailureAction: Enforce
+  background: false
+  webhookTimeoutSeconds: 30
+  rules:
+    - name: imzali-image-zorunlu
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+              namespaces: ["default", "test", "uretim"]
+      verifyImages:
+        - imageReferences:
+            - "gitlab.local:5050/*"
+          # Argo CD ile uyum: image etiketini digest'e CEVIRME (yoksa surekli OutOfSync gorunur)
+          mutateDigest: false
+          verifyDigest: false
+          required: true
+          # Bu kural icin registry erisimi: HTTP (lab) + private registry kimligi (kyverno ns'deki secret)
+          imageRegistryCredentials:
+            allowInsecureRegistry: true
+            secrets:
+              - registry-giris
+          attestors:
+            - entries:
+                - keys:
+                    # pipeline'daki COSIGN_PRIVATE_KEY'in esi (kurulum/cosign.pub)
+                    publicKeys: |-
+                      -----BEGIN PUBLIC KEY-----
+                      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5CcckKfCKaRuwkuRP8vukQk891Cp
+                      NcD6H9dayEXEfZxf5nfZUsn/DrZDQdTb1sIihKBwFuqNl3sqqsan8ay3oA==
+                      -----END PUBLIC KEY-----
+                    # Kapali lab: internet'teki seffaflik logu (Rekor) kullanilmiyor
+                    rekor:
+                      ignoreTlog: true
+                    ctlog:
+                      ignoreSCT: true

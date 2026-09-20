@@ -1,0 +1,17 @@
+# ============================================================
+# NAIVE multi-arch — çalışır ama YAVAŞ
+# Context: docker-lab3/  (app/ klasörüne erişmesi lazım)
+#   docker buildx build --platform linux/amd64,linux/arm64 \
+#     -t lab3:multiarch-naive -f 02-buildkit/04-multi-arch/Dockerfile.naive .
+#
+# Burada builder stage HEDEF mimaride koşar. amd64 makinede arm64 build'i
+# QEMU emülasyonu ile yapılır → 3-10x yavaş.
+# ============================================================
+FROM golang:1.23-alpine AS builder
+WORKDIR /src
+COPY app/ ./
+RUN CGO_ENABLED=0 go build -o /out/server .
+
+FROM alpine:3.20
+COPY --from=builder /out/server /usr/local/bin/server
+ENTRYPOINT ["/usr/local/bin/server"]

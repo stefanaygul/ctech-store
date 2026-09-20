@@ -1,0 +1,44 @@
+# Bu ornek: gruplu envanter ve degiskenlerin nereye yazildigi. Demo 3 ve 6.
+# Bagimlilik: yok (ansible.builtin). Tek dosyada okunsun diye degiskenler
+# inline; projede group_vars/ ve host_vars/ dizinlerine tasinir (altta).
+all:
+  vars:
+    # Herkes icin gecerli; merdivenin en alti.
+    ansible_user: ubuntu
+    site_port: 80
+  hosts:
+    web-01:
+      ansible_host: <web-01-genel-ip>
+      # KRITIK: host_vars/web-01.yml'in karsiligi. Grubun 8080'ini ezer.
+      # Gerekcesiz istisna: atolye senaryo-2'nin kok nedeni.
+      site_port: 9090
+    web-02:
+      ansible_host: <web-02-genel-ip>
+    db-01:
+      ansible_host: <db-01-genel-ip>
+  children:
+    web:
+      vars:
+        # group_vars/web.yml'in karsiligi
+        site_adi: siparis
+        site_kok: /var/www/siparis
+        site_port: 8080
+        upstream_sunucular:
+          - 127.0.0.1:3000
+          - 127.0.0.1:3001
+      hosts:
+        web-01:
+        web-02:
+    db:
+      vars:
+        db_port: 5432
+      hosts:
+        db-01:
+
+# Dizin yapisi olarak ayni sey:
+#   inventory/statik.yml            (yalnizca hosts ve children)
+#   inventory/group_vars/all.yml    (all.vars)
+#   inventory/group_vars/web.yml    (web.vars)
+#   inventory/host_vars/web-01.yml  (web-01 altindaki vars)
+# Kontrol: ansible-inventory --graph  /  ansible-inventory --host web-01
+# Dinamik hali: inventory/dinamik.aws_ec2.yml - gruplar Role etiketinden gelir.

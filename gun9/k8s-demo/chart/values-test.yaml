@@ -1,0 +1,7 @@
+# Push modeli (Demo 1-2): pipeline bu dosyayla test'e kurar. Surum --set ile gelir.
+replicaCount: 2
+service:
+  type: NodePort        # kind: localhost:8080 -> 30080
+  nodePort: 30080
+config:
+  logLevel: debug

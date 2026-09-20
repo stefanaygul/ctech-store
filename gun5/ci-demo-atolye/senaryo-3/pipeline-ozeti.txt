@@ -1,0 +1,2 @@
+   test           success      4s
+   sonar-analiz   success     43s

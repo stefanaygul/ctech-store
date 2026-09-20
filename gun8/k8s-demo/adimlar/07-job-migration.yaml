@@ -1,0 +1,19 @@
+# Demo 7 — Job migration (basarili)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migration-1-5-0
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: "uygulama:1.5.0"
+          command: ["./migrate.sh"]
+          envFrom:
+            - secretRef:
+                name: uygulama-secret
+                optional: true

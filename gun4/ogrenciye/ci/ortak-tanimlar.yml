@@ -1,0 +1,22 @@
+# ornek-06-sablon.yml bu dosyayi include eder.
+# Ortak tanimlar burada durur; her proje kendi .gitlab-ci.yml'inde
+# yalnizca farkli olan kismi yazar.
+
+.node-isi:
+  image: node:20-alpine
+  tags:
+    - docker
+  variables:
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --prefer-offline --no-audit --no-fund
+
+.rapor-uret:
+  artifacts:
+    when: always
+    reports:
+      junit: raporlar/unit.xml

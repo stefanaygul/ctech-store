@@ -1,0 +1,15 @@
+---
+- name: Configure webserver
+  become: true
+  hosts: web
+
+  roles:
+    - webserver
+
+
+- name: Configure MariaDB
+  become: true
+  hosts: db
+
+  roles:
+    - database

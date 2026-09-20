@@ -1,0 +1,17 @@
+# senaryo-1: her calistirmada butun gorevler "changed".
+# Calistirma (iki kez ust uste, gun6 dizininden):
+#   ansible-playbook ansible-atolye/senaryo-1/site.yml
+- name: Site kurulumu
+  hosts: web
+  tasks:
+    - name: site dizini
+      ansible.builtin.shell: mkdir -p {{ site_kok }}
+
+    - name: motd uyarisi
+      ansible.builtin.shell: grep -q "Ansible" /etc/motd || echo "Bu sunucu Ansible ile yonetiliyor" >> /etc/motd
+
+    - name: nginx kurulu
+      ansible.builtin.shell: dpkg -l nginx >/dev/null 2>&1 || (apt-get update && apt-get install -y nginx)
+
+    - name: nginx calisiyor
+      ansible.builtin.shell: systemctl is-active nginx || systemctl start nginx

@@ -1,0 +1,32 @@
+# Bu ornek: entegrasyon testi icin job'in yanina gercek bir veritabani
+# container'i baglamak. Demo 2'de bu dosyanin davranisi gosterildi.
+
+stages:
+  - test
+
+entegrasyon-test:
+  stage: test
+  image: node:20-alpine
+  tags:
+    - docker
+  services:
+    - name: postgres:16-alpine
+      # alias, job icinden erisilecek host adidir. Yazmazsaniz GitLab image
+      # adindan bir ad turetir ("postgres"); ona guvenmek yerine kendiniz verin.
+      # Dikkat: turetilenle ayni adi verirseniz runner "alias is already in
+      # use" deyip sizinkini atlar.
+      alias: veritabani
+  variables:
+    # Ayni degiskenler hem service container'ini kuruyor hem uygulamaya
+    # baglanti bilgisi veriyor. Tek kaynak, iki tuketici.
+    POSTGRES_USER: siparis
+    POSTGRES_PASSWORD: siparis
+    POSTGRES_DB: siparisdb
+    PGHOST: veritabani
+  script:
+    - npm ci --prefer-offline --no-audit --no-fund
+    - npm run test:entegrasyon
+  artifacts:
+    when: always
+    reports:
+      junit: raporlar/entegrasyon.xml

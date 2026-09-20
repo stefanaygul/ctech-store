@@ -1,0 +1,41 @@
+# Vaka 4 — Eksik ortam degiskeni (ogenciye)
+# Belirti: CrashLoopBackOff, RESTARTS artiyor.
+# Uygulama: DB_HOST var ama DB_PASSWORD yok -> cikar.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: uygulama
+          image: "uygulama:1.4.0"
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_HOST
+              value: "postgres"
+            # DB_PASSWORD bilincli eksik
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080

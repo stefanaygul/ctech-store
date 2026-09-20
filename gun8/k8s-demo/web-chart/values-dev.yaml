@@ -1,0 +1,8 @@
+replicaCount: 1
+image:
+  tag: "1.4.0"
+config:
+  logLevel: debug
+  appPort: "8080"
+service:
+  nodePort: 30080

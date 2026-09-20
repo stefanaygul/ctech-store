@@ -1,0 +1,8 @@
+# Kopyalayin: cp terraform.tfvars.example terraform.tfvars
+# terraform.tfvars git'e girmez; IP'niz, VPC ve guvenlik grubunuz burada.
+egitmen_ip        = "<cikis-ip>/32"              # curl https://checkip.amazonaws.com
+profil            = null                         # SSO profil adi ya da null
+anahtar_adi       = "lab-anahtar"
+vpc_id            = "vpc-..."
+guvenlik_grubu_id = ""                           # bos: Terraform kisitli SG yaratir; dolu: var olan grup
+subnet_id         = ""                           # bos: VPC'nin ilk alt agi

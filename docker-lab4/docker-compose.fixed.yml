@@ -1,0 +1,36 @@
+# ============================================================
+# SONRASI — healthcheck + condition: service_healthy
+#   docker compose -f docker-compose.fixed.yml up -d --wait
+# ============================================================
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: appdb
+    healthcheck:
+      # -h 127.0.0.1 ŞART: initdb sırasında Postgres geçici bir sunucu açar
+      # ama sadece unix socket'i dinler. Düz `pg_isready` o anda "hazır" der
+      # -> YANLIŞ POZİTİF, yarış geri gelir. TCP'yi zorlayınca gerçeği ölçersin.
+      test: ["CMD-SHELL", "pg_isready -U app -d appdb -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+  api:
+    build: .
+    environment:
+      DB_ADDR: db:5432
+    ports:
+      - "18080:8080"
+    depends_on:
+      db:
+        condition: service_healthy   # <-- tek fark bu
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 2s

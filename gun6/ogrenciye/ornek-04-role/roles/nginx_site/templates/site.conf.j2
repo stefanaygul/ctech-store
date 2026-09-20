@@ -1,0 +1,27 @@
+# {{ ansible_managed }}
+# Sunucu: {{ inventory_hostname }} ({{ ansible_facts['default_ipv4']['address'] }})
+# Bu dosya elle duzenlenmez; degisiklik group_vars/web.yml uzerinden yapilir.
+
+upstream {{ site_adi }}_arka {
+{# Dongu: upstream listesi group_vars'tan gelir; sunucu eklemek dosyaya
+   dokunmak degil listeye satir eklemek demektir. #}
+{% for sunucu in upstream_sunucular %}
+    server {{ sunucu }};
+{% endfor %}
+}
+
+server {
+    listen {{ site_port }};
+    server_name {{ inventory_hostname }};
+    root {{ site_kok }};
+
+    location / {
+        proxy_pass http://{{ site_adi }}_arka;
+        proxy_set_header Host $host;
+    }
+
+    location /health {
+        return 200 "ok {{ inventory_hostname }}\n";
+        add_header Content-Type text/plain;
+    }
+}

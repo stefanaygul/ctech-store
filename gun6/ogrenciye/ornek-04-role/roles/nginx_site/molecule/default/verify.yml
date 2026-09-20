@@ -1,0 +1,32 @@
+# Converge'den sonra: sonuc gercekten istenen durumda mi?
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: site yapilandirma dosyasi
+      ansible.builtin.stat:
+        path: /etc/nginx/sites-available/siparis.conf
+      register: site_conf
+    - name: dosya var ve izni 0644
+      ansible.builtin.assert:
+        that:
+          - site_conf.stat.exists
+          - site_conf.stat.mode == "0644"
+        fail_msg: "site yapilandirmasi yok ya da izinleri 0644 degil"
+
+    - name: servis durumlari
+      ansible.builtin.service_facts:
+    - name: nginx calisiyor
+      ansible.builtin.assert:
+        that: ansible_facts.services['nginx.service'].state == 'running'
+        fail_msg: "nginx calismiyor"
+
+    - name: health ucu
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/health
+        return_content: true
+      register: health
+    - name: health icerigi
+      ansible.builtin.assert:
+        that: "'ok' in health.content"

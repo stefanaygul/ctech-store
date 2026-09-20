@@ -1,0 +1,11 @@
+# Disaridan alinan icerik tek dosyada, surumleri sabit. Kurulum:
+#   ansible-galaxy collection install -r requirements.yml
+#   pip install boto3 botocore          (amazon.aws'in Python bagimliligi)
+# Demo 9: bu dosya olmadan dinamik envanter "plugin bulunamadi" der.
+collections:
+  # Dinamik envanter (aws_ec2 plugin). ansible.builtin'de yok; Galaxy'den gelir.
+  - name: amazon.aws
+    version: "9.5.0"
+  # Yedek envanter (yerel container'lara docker exec) ve Molecule'un docker surucusu.
+  - name: community.docker
+    version: "5.3.0"

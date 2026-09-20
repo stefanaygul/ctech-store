@@ -1,0 +1,47 @@
+# Demo 5 ikinci yari — agresif liveness (saglikli uygulamayi oldurur)
+# initialDelaySeconds: 1, ACILIS_SURESI: 10 -> surekli restart
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: uygulama
+          image: "uygulama:1.4.0"
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ACILIS_SURESI
+              value: "10"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 1
+            periodSeconds: 2
+            failureThreshold: 1
+          # startupProbe YOK — bilincli
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080

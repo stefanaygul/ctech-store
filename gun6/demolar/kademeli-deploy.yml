@@ -1,0 +1,50 @@
+# Kademeli deployment: sunuculari teker teker, her birini trafikten cekip,
+# guncelleyip, saglik kontrolunu bekleyip geri alarak. Yuk dengeleyici sahte
+# (lb_url degiskeni); yapi gercek. Demo 8.
+- name: Kademeli deployment
+  hosts: web
+  # KRITIK: serial olmadan butun sunucular ayni anda guncellenir; bir hata
+  # butun kapasiteyi goturur. 1 = teker teker. Yuzde de yazilabilir: "25%".
+  serial: 1
+  # KRITIK: bir sunucu bile kalirsa dur. Varsayilan davranis devam etmektir.
+  max_fail_percentage: 0
+  vars:
+    # Sahte yuk dengeleyici: gercek ortamda LB'nin API'si. Bos ise adim atlanir.
+    lb_url: ""
+    saglik_url: "http://127.0.0.1:{{ site_port }}/health"
+
+  pre_tasks:
+    - name: sunucuyu yuk dengeleyiciden cek
+      ansible.builtin.uri:
+        url: "{{ lb_url }}/drain/{{ inventory_hostname }}"
+        method: POST
+      when: lb_url | length > 0
+    - name: (demo) trafikten cekildigini varsay
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} trafikten cekildi (lb_url bos, sahte adim)"
+      when: lb_url | length == 0
+
+  roles:
+    - role: nginx_site
+
+  post_tasks:
+    # KRITIK: saglik kontrolu beklemesi. "started" hazir demek degil; bir
+    # sonraki sunucuya gecmeden bu ucun cevap vermesi sart.
+    - name: saglik kontrolu cevap verene kadar bekle
+      ansible.builtin.uri:
+        url: "{{ saglik_url }}"
+        status_code: 200
+      register: saglik
+      until: saglik.status == 200
+      retries: 10
+      delay: 3
+
+    - name: sunucuyu yuk dengeleyiciye geri al
+      ansible.builtin.uri:
+        url: "{{ lb_url }}/enable/{{ inventory_hostname }}"
+        method: POST
+      when: lb_url | length > 0
+    - name: (demo) trafige geri alindigini varsay
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} trafige geri alindi"
+      when: lb_url | length == 0

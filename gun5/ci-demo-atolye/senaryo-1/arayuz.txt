@@ -1,0 +1,10 @@
+SonarQube arayuzu (API ile alindi) - proje ci-demo-atolye, branch senaryo-1 analizinden sonra
+quality gate: ERROR
+  new_coverage                     ERROR  deger=0.0 esik=80
+  new_duplicated_lines_density     OK     deger=0.0 esik=3
+  new_violations                   ERROR  deger=3 esik=0
+  coverage         46.1
+  new_lines        33
+  new_violations   3
+  ncloc            118
+  new_coverage     0.0

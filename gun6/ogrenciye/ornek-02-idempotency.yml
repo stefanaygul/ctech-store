@@ -1,0 +1,50 @@
+# Bu ornek: ayni is uc yazimla - yanlis, dogru, shell ile dogru. Demo 1.
+# Bagimlilik: yok. Kontrol makinesinde calisir (localhost).
+#   ansible-playbook ornek-02-idempotency.yml --tags yanlis
+#   ansible-playbook ornek-02-idempotency.yml --tags dogru
+#   ansible-playbook ornek-02-idempotency.yml --tags shell-dogru
+
+- name: 1) Yanlis - shell, her kosuda changed
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  tags: [yanlis]
+  tasks:
+    - name: dosyaya satir ekle
+      # Ansible bu komutun ne yaptigini bilmez; iki kez calistirin, satir iki kez yazilir.
+      ansible.builtin.shell: echo "Bu dosya Ansible ile yonetiliyor" >> /tmp/idempotency-ornek.txt
+
+- name: 2) Dogru - modul, ikinci kosuda ok
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  tags: [dogru]
+  tasks:
+    - name: dosyada satir bulunsun
+      # "Su durumda ol": satir varsa dokunmaz, yoksa ekler, ikisini de raporlar.
+      ansible.builtin.lineinfile:
+        path: /tmp/idempotency-ornek-modul.txt
+        line: "Bu dosya Ansible ile yonetiliyor"
+        create: true
+
+- name: 3) shell kacinilmazsa - changed_when ve failed_when
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  tags: [shell-dogru]
+  tasks:
+    - name: dosyada satir bulunsun (shell, kontrollu)
+      ansible.builtin.shell: |
+        if grep -qxF "Bu dosya Ansible ile yonetiliyor" /tmp/idempotency-ornek-shell.txt 2>/dev/null; then
+          echo "VAR"
+        else
+          echo "Bu dosya Ansible ile yonetiliyor" >> /tmp/idempotency-ornek-shell.txt
+          echo "EKLENDI"
+        fi
+      register: sonuc
+      # KRITIK: degisiklik olup olmadigini biz soyluyoruz; Ansible bilemez.
+      changed_when: sonuc.stdout == "EKLENDI"
+      failed_when: sonuc.rc != 0 or sonuc.stdout not in ["VAR", "EKLENDI"]

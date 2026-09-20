@@ -1,0 +1,38 @@
+# Bu ornek: test job'i, JUnit raporu ve coverage'in GitLab'a okutulmasi.
+# Demo 1 ve Demo 2'de bu job uzerinden anlatildi.
+
+stages:
+  - test
+
+test:
+  stage: test
+  image: node:20-alpine
+  tags:
+    - docker
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .npm/
+  variables:
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  script:
+    - npm ci --prefer-offline --no-audit --no-fund
+    # package.json'daki test script'i "jest --coverage" calistirir ve
+    # raporlar/unit.xml (junit) + coverage/ (lcov, cobertura) uretir.
+    - npm test
+  # Job logundaki "Lines : 75.67%" satirindan yuzdeyi okur. Job listesinde,
+  # MR widget'inda ve rozette gorunen sayi bu. Regex tutmazsa hata yok, bos.
+  coverage: '/Lines\s*:\s*(\d+\.?\d*)%/'
+  artifacts:
+    # Testler kirmizi olsa da raporlar yuklensin; asil ihtiyac o an.
+    when: always
+    paths:
+      # SonarQube'un okuyacagi lcov.info burada; sonraki job'a artifact ile gider.
+      - coverage/
+    reports:
+      # MR'da "5 test, 0 hata" widget'i ve pipeline'daki Tests sekmesi.
+      junit: raporlar/unit.xml
+      # MR diff'inde hangi satirin test edildigini boyar.
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml

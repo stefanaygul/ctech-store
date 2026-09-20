@@ -1,0 +1,6 @@
+apiVersion: v2
+name: web
+description: "siparis-servisi (web api + frontend). 0.3.0 - Gun 10: iki servis, yapilandirilmis log"
+type: application
+version: 0.3.0
+appVersion: "1.7.0"

@@ -1,0 +1,6 @@
+# Bu ornek: role'u cagiran sade playbook. Demo 5. Bagimlilik: yok.
+# Calistirma: ansible-playbook -i <envanter> site.yml
+- name: Nginx site kurulumu
+  hosts: web
+  roles:
+    - nginx_site

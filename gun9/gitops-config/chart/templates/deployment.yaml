@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+      annotations:
+        # ConfigMap icerigi degisince bu ozet degisir -> pod sablonu degisir -> rollout
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      imagePullSecrets:
+{{ toYaml .Values.imagePullSecrets | indent 8 }}
+      containers:
+        - name: uygulama
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.config.appPort | int }}
+          envFrom:
+            - configMapRef:
+                name: uygulama-ayar
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: {{ .Values.config.appPort | int }}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.config.appPort | int }}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          # Duzgun kapanma: Kubernetes pod'u endpoint listesinden cikarirken kube-proxy
+          # birkac saniye geride kalabilir. Bu bekleme olmadan rollout sirasinda tek tuk
+          # "connection refused / empty reply" gorulur (Gun 8, slayt 14).
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          resources:
+{{ toYaml .Values.resources | indent 12 }}
+          securityContext:
+{{ toYaml .Values.securityContext | indent 12 }}

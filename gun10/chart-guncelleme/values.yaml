@@ -1,0 +1,53 @@
+# Ortak varsayilanlar. Ortama ozel farklar ortamlar/<ortam>/values.yaml'da,
+# calisan surum ise ortamlar/<ortam>/surum.yaml'da (pipeline yalnizca onu yazar).
+replicaCount: 2
+
+image:
+  repository: gitlab.local:5050/root/k8s-demo/uygulama
+  tag: "1.5.0"
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+  nodePort: 30080          # yalnizca type: NodePort ise kullanilir
+
+# private registry icin (Secret ayni namespace'te olmali: registry-giris)
+imagePullSecrets:
+  - name: registry-giris
+
+config:
+  logLevel: info
+  appPort: "8080"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+# Gun 3'te image'da yaptigimiz ayarlar burada manifest'te de zorunlu kiliniyor:
+# Kyverno politikasi (Demo 7) runAsNonRoot ister.
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000          # sayisal UID sart: "node" gibi bir ad kubelet icin yeterli degil
+  allowPrivilegeEscalation: false
+
+# Bilincli hatali surum demosu: 0.3 -> /siparis isteklerinin %30'u 500 doner
+hataOrani: "0"
+
+# Gun 10: ikinci servis. frontend -> web (api) cagrisi; iz demosu icin
+frontend:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: gitlab.local:5050/root/k8s-demo/frontend
+    tag: "1.7.0"
+  service:
+    type: ClusterIP
+    nodePort: 30081
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 300m, memory: 128Mi }
