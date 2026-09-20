@@ -89,7 +89,7 @@ role'un uygulanacagini" soyler.
 
 ## Galaxy
 
-Ansible'in paket deposu ve komut satiri araci (`ansible-galaxy`). Iki isi:
+Ansible'in paket reposu ve komut satiri araci (`ansible-galaxy`). Iki isi:
 
 - **Iskelet uretmek:** `ansible-galaxy role init <ad>` standart dizin
   yapisini acar. Elle mkdir degil; baskasinin role'unu acinca nereye

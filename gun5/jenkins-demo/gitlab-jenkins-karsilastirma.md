@@ -7,7 +7,7 @@ Ayni uygulama, ayni kapi, iki platform. `cozum-tam-pipeline.yml` ile
 
 | GitLab CI | Jenkins (Declarative) | Fark |
 |---|---|---|
-| `.gitlab-ci.yml` (depo kokunde, YAML) | `Jenkinsfile` (depo kokunde, Groovy DSL) | Sozdizimi. Ikisi de "pipeline as code" |
+| `.gitlab-ci.yml` (repo kokunde, YAML) | `Jenkinsfile` (repo kokunde, Groovy DSL) | Sozdizimi. Ikisi de "pipeline as code" |
 | `stages: [build, test]` | `stages { stage('build') {...} stage('test') {...} }` | Sozdizimi. GitLab'da stage listesi ayri, job'lar stage'e atanir; Jenkins'te stage ve icerik ic ice |
 | `job:` (bir stage'de birden fazla) | `stage` icinde `steps`, paralel icin `parallel {}` | **Kavramsal.** GitLab'in birimi job, Jenkins'in birimi stage. GitLab ayni stage'deki job'lari kendiliginden paralel kosar; Jenkins'te paralellik acikca yazilir |
 | `image: node:20-alpine` | `agent { docker { image 'node:20-alpine' } }` | Sozdizimi. Bu demoda Jenkins tarafinda `agent any` + image'a gomulu Node kullanildi; docker agent icin Docker Pipeline eklentisi ve socket erisimi gerekir |

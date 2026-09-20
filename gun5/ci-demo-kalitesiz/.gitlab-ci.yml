@@ -1,5 +1,5 @@
 # ci-demo-kalitesiz: test + coverage, SonarQube analizi ve Semgrep.
-# Demo 3, 4 ve 5 bu deponun bulgularini gezer; pipeline analizi guncel tutar.
+# Demo 3, 4 ve 5 bu reponun bulgularini gezer; pipeline analizi guncel tutar.
 
 stages:
   - test
@@ -59,7 +59,7 @@ semgrep:
   stage: analiz
   image: semgrep/semgrep
   needs: []
-  # Kalitesiz depoda bulgu olmasi normal; job kirmizi doner ama pipeline'i
+  # Kalitesiz repoda bulgu olmasi normal; job kirmizi doner ama pipeline'i
   # durdurmasin. Demo 6'da kapiyi zorunlu yapmanin karsiligi burada
   # allow_failure'i kaldirmaktir.
   allow_failure: true

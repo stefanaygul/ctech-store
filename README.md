@@ -1,6 +1,6 @@
 # CTech Bootcamp - Docker, CI/CD, Ansible, Kubernetes, GitOps ve Gozlemlenebilirlik Lablari
 
-Bu depo bootcamp boyunca yaptigimiz lablarin, ornek kodlarin ve atolye senaryolarinin
+Bu repo bootcamp boyunca yaptigimiz lablarin, ornek kodlarin ve atolye senaryolarinin
 ogrenci kopyasidir. Her gunun klasorunde `ogrenciye/` altinda komut ozetleri ve ornekler,
 `cozumler/` altinda atolye cozumleri bulunur. **Cozumlere bakmadan once senaryoyu kendiniz deneyin.**
 

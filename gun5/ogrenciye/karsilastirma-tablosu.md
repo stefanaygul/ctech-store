@@ -24,7 +24,7 @@ Gun 5 demolarindan (`ci-demo-kalitesiz`, 2026-09-10).
 
 Ikisi rakip degil, katman: SonarQube "kod ne durumda" sorusuna cevap verir ve
 zaman icinde izler; Semgrep "bizim kurallarimiza uyuyor mu" sorusuna cevap
-verir ve bir dakikada yeni kural alir. Demo 5'te ayni depoda ikisinin de
+verir ve bir dakikada yeni kural alir. Demo 5'te ayni repoda ikisinin de
 kosmasinin sebebi bu.
 
 ## GitLab CI - Jenkins

@@ -1,5 +1,5 @@
 # Bu ornek: Semgrep'i pipeline'da kosturmak ve bulgulari artifact olarak vermek.
-# Demo 4 ve Demo 5'te kullanildi. Kural dosyalari depoda .semgrep/ altinda.
+# Demo 4 ve Demo 5'te kullanildi. Kural dosyalari repoda .semgrep/ altinda.
 
 stages:
   - analiz

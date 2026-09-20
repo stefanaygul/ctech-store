@@ -1,5 +1,5 @@
 # Bu ornek: Ansible pipeline'i - lint, check mode, pre-check, deploy. Demo 12.
-# Bagimlilik: runner'da Ansible image'i; hedeflere SSH. Yollari kendi deponuza gore duzenleyin.
+# Bagimlilik: runner'da Ansible image'i; hedeflere SSH. Yollari kendi reponuza gore duzenleyin.
 #
 # On kosullar:
 #   - CI degiskeni ANSIBLE_SSH_KEY: tip File, lab-anahtar.pem icerigi

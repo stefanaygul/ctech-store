@@ -44,7 +44,7 @@ sonar-analiz:
   script:
     - npm install -g @sonar/scan
     # SONAR_HOST_URL ve SONAR_TOKEN CI degiskeni olarak tanimli (token maskeli).
-    # Proje ayarlari depodaki sonar-project.properties dosyasindan okunur.
+    # Proje ayarlari repodaki sonar-project.properties dosyasindan okunur.
     # KRITIK (senaryo-1): wait=true olmadan analiz yuklenir ve job yesil biter;
     # gate kirmizi olsa bile pipeline durmaz. timeout, sunucu gecikirse job'in
     # sonsuza kadar asili kalmamasi icin.

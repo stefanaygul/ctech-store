@@ -25,7 +25,7 @@ credentials:
           - usernamePassword:
               scope: GLOBAL
               id: gitlab-token
-              description: "GitLab depo erisimi"
+              description: "GitLab repo erisimi"
               username: root
               password: ${GITLAB_TOKEN}
 

@@ -1,6 +1,6 @@
 # gitops-config — dagitim tanimlari
 
-Uygulama kodu `k8s-demo` deposunda; bu repo yalnizca "cluster'da ne olmali" sorusunun cevabi.
+Uygulama kodu `k8s-demo` reposunda; bu repo yalnizca "cluster'da ne olmali" sorusunun cevabi.
 
     chart/                 ortak Helm chart (Gun 8'de yazildi)
     ortamlar/test/         test'e ozel values + surum.yaml

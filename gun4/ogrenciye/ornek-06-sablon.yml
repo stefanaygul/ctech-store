@@ -3,7 +3,7 @@
 
 include:
   # include dosyayi pipeline olusturulurken iceri alir. Ortak tanimlari
-  # ayri bir depoya koyup butun projelerden ayni dosyayi cagirabilirsiniz;
+  # ayri bir repoya koyup butun projelerden ayni dosyayi cagirabilirsiniz;
   # kural degistiginde tek yer degisir.
   - local: ci/ortak-tanimlar.yml
 
